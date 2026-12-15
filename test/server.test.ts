@@ -728,6 +728,20 @@ test('usage: aggregates by model, task and day, names tasks as they are now, and
   );
   assert.deepEqual(december.body.byTask[1].models.map((m: { model: string }) => m.model), ['claude-sonnet-5-5', 'claude-opus-5-5']);
   assert.deepEqual(december.body.byDay.map((d: { day: string }) => d.day), ['2026-12-10', '2026-12-11', '2026-12-12']);
+  // Day × model (the chart of the Usage tab): each day splits by model, largest first, and the split adds up to the day.
+  assert.deepEqual(
+    december.body.byDay.map((d: { day: string; models: Array<{ model: string; in: number }> }) => [d.day, d.models.map((m) => [m.model, m.in])]),
+    [
+      ['2026-12-10', [['claude-sonnet-5-5', 2], ['claude-opus-5-5', 1]]],
+      ['2026-12-11', [['claude-opus-5-5', 12]]],
+      ['2026-12-12', [['claude-opus-5-5', 16]]],
+    ],
+  );
+  for (const day of december.body.byDay) {
+    assert.equal(day.models.reduce((n: number, m: { in: number; out: number; cacheRead: number; cacheWrite: number }) => n + total(m), 0), total(day), day.day);
+    assert.equal(day.models.reduce((n: number, m: { messages: number }) => n + m.messages, 0), day.messages, day.day);
+  }
+  assert.deepEqual(Object.keys(december.body.byDay[0]).sort(), ['cacheRead', 'cacheWrite', 'day', 'in', 'messages', 'models', 'out']);
   for (const key of ['byModel', 'byTask', 'byDay']) {
     const sumOf = december.body[key].reduce((n: number, row: { in: number; out: number; cacheRead: number; cacheWrite: number }) => n + total(row), 0);
     assert.equal(sumOf, total(december.body.totals), key);
@@ -755,6 +769,7 @@ test('usage: aggregates by model, task and day, names tasks as they are now, and
   const empty = JSON.parse((await get(port, '/api/projects/demo/usage?from=2026-01-01&to=2026-01-31')).body);
   assert.equal(empty.totals.messages, 0);
   assert.deepEqual(empty.byModel, []);
+  assert.deepEqual(empty.byDay, []);
 
   for (const bad of ['?from=2026-12-02&to=2026-12-01', '?from=2026-02-31&to=2026-03-01', '?from=hoy', '?to=ayer', '?from=2025-12-01&to=2026-12-31', '?from=2026-12-01&to=2026-12-01x']) {
     const r = await get(port, `/api/projects/demo/usage${bad}`);

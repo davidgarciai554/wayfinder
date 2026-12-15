@@ -1024,6 +1024,68 @@ function usageLegend() {
     ...USAGE_COUNTERS.map((key) => el('span', { class: 'usage-legend-item' }, el('span', { class: `usage-swatch usage-seg-${key}` }), t(`web.usage.col.${key}`))));
 }
 
+const MODEL_FAMILIES = ['opus', 'sonnet', 'haiku', 'other'];
+const DAY_MS = 24 * 60 * 60 * 1000;
+const dayMs = (day) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)));
+
+/** Every calendar day from the first to the last, so a gap in the usage is an empty slot and not a squeezed axis. */
+function daysBetween(first, last) {
+  const days = [];
+  for (let ms = dayMs(first); ms <= dayMs(last); ms += DAY_MS) days.push(new Date(ms).toISOString().slice(0, 10));
+  return days;
+}
+
+/**
+ * One column per day, stacked by model with the colours of the model marks. Decorative (aria-hidden): the
+ * summary above it says the same in words and the figures stay in the «Por día» table.
+ */
+function usageChart(data, period, fmt, periodLabel) {
+  const byDay = new Map(data.byDay.map((d) => [d.day, d]));
+  const days = data.byDay.length ? daysBetween(period === 'all' ? data.byDay[0].day : data.from, data.to) : [];
+  const max = Math.max(0, ...data.byDay.map(usageTotal));
+  const peak = data.byDay.find((d) => usageTotal(d) === max);
+  const family = (model) => MODEL_FAMILIES.indexOf(modelFamily(model));
+  const month = new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' });
+  const models = [...new Set(data.byDay.flatMap((d) => d.models.map((m) => m.model)))].sort((a, b) => family(a) - family(b) || a.localeCompare(b));
+
+  const column = (day, index) => {
+    const entry = byDay.get(day);
+    const bar = entry && max > 0 ? el('div', { class: 'usage-chart-bar' }) : null;
+    if (bar) {
+      bar.style.height = `${Math.max((usageTotal(entry) / max) * 100, 2)}%`;
+      for (const m of [...entry.models].sort((a, b) => family(a.model) - family(b.model) || a.model.localeCompare(b.model))) {
+        const seg = el('span', { class: `usage-chart-seg usage-chart-seg-${modelFamily(m.model)}` });
+        seg.style.flexGrow = String(usageTotal(m));
+        bar.append(seg);
+      }
+    }
+    const first = index === 0 || day.endsWith('-01');
+    return el('div', { class: 'usage-chart-col' },
+      el('div', { class: 'usage-chart-plot' }, bar),
+      el('span', { class: 'usage-chart-day', text: String(Number(day.slice(8, 10))) }),
+      el('span', { class: 'usage-chart-month', text: first ? month.format(new Date(dayMs(day))) : '' }));
+  };
+
+  const summary = el('p', { id: 'usage-chart-summary', class: 'hint usage-chart-summary',
+    text: t('web.usage.chart.summary', { period: periodLabel, days: data.byDay.length, total: fmt(usageTotal(data.totals)), peak: peak.day, peakTotal: fmt(max) }) });
+  const legend = el('p', { class: 'usage-chart-legend', 'aria-hidden': 'true' }, el('span', { text: t('web.usage.chart.legend') }),
+    ...models.map((m) => el('span', { class: 'usage-legend-item' }, modelMark(m), el('span', { class: 'mono', text: m }))));
+  const scroller = el('div', { class: 'usage-chart-scroll' }, el('div', { class: 'usage-chart', 'aria-hidden': 'true' }, ...days.map(column)));
+  // A scroll area is a tab stop and a named region only while it does not fit (so the keyboard can reach it).
+  const sync = () => {
+    const overflows = scroller.scrollWidth > scroller.clientWidth;
+    for (const [name, value] of Object.entries({ role: 'region', 'aria-labelledby': 'usage-chart-title', 'aria-describedby': 'usage-chart-summary', tabindex: '0', 'data-focus': 'usage-chart' })) {
+      if (overflows) scroller.setAttribute(name, value);
+      else scroller.removeAttribute(name);
+    }
+  };
+  new ResizeObserver(sync).observe(scroller);
+  const section = el('div', { class: 'usage-section usage-chart-section' },
+    el('p', { id: 'usage-chart-title', class: 'usage-chart-title', text: t('web.usage.chart.title') }), summary, legend, scroller);
+  // After it is in the page: most recent days in view when the chart scrolls.
+  return { section, reveal: () => { sync(); scroller.scrollLeft = scroller.scrollWidth; } };
+}
+
 async function renderUsage() {
   const slug = encodeURIComponent(view.slug);
   const prefKey = `usagePeriod.${view.slug}`;
@@ -1095,11 +1157,16 @@ async function renderUsage() {
   const dayMax = maxOf(data.byDay);
   const byDay = section('day', t('web.usage.byDay'), 'web.usage.caption.day', [
     el('thead', {}, headRow(t('web.usage.col.day'))),
-    el('tbody', {}, data.byDay.map((d) => el('tr', {}, el('th', { scope: 'row', class: 'mono' }, el('div', { text: d.day }), usageBar(d, dayMax)), ...numberCells(d)))),
+    el('tbody', {}, data.byDay.map((d) => el('tr', {},
+      el('th', { scope: 'row', class: 'mono' }, el('div', { text: d.day }), usageBar(d, dayMax),
+        el('ul', { class: 'usage-day-models' }, d.models.map((m) => el('li', { class: 'usage-name' }, modelMark(m.model), `${m.model} · ${fmt(usageTotal(m))}`)))),
+      ...numberCells(d)))),
     el('tfoot', {}, totalRow()),
   ]);
 
-  main.replaceChildren(head, controls, note, byModel, byTask, byDay);
+  const chart = usageChart(data, period, fmt, periodLabel);
+  main.replaceChildren(head, controls, note, chart.section, byModel, byTask, byDay);
+  chart.reveal();
   announce();
 }
 

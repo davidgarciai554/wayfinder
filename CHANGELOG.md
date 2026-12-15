@@ -13,6 +13,7 @@ La 1.0.0 es la primera versión publicada y etiquetada; las copias anteriores se
 
 - Pestaña «Consumo» en la web, con tablas accesibles de tokens por modelo (entrada, salida, caché leída y caché escrita), por tarea y por día, y selector de periodo (7, 30, 90 días o todo). Nueva ruta de lectura `GET /api/projects/<proyecto>/usage?from&to`.
 - La pestaña «Consumo» se lee por colores: una barra proporcional por fila con segmentos para entrada, salida, caché leída y caché escrita, una marca de color y forma por modelo y una leyenda. El número sigue en cada celda y los segmentos llevan además un patrón, para que se distingan en escala de grises y con daltonismo (v1.1 del plan, pedido por Chidev).
+- La pestaña «Consumo» abre con un gráfico de barras del consumo por día, cada barra apilada por modelo con los colores y marcas de la leyenda; se desplaza dentro de su propia región si hay muchos días y un resumen en texto lo acompaña. «Por día» lista ahora los modelos de cada día con su marca. `GET /api/projects/<proyecto>/usage` añade `byDay[].models` (compatible: los campos actuales no cambian) (v1.1 del plan, pedido por Chidev).
 
 ### Cambiado
 

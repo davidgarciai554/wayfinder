@@ -7875,6 +7875,9 @@ var es_default = {
   "web.usage.announce": "Periodo: {period}. {total} tokens en total.",
   "web.usage.note": "Estimaci\xF3n a partir de lo que Claude Code guarda en sus transcripts; puede diferir de /usage. Solo cuenta lo registrado desde que se instal\xF3 una versi\xF3n de Wayfinder que lo recoge. No incluye Codex ni otros agentes.",
   "web.usage.legend": "Barras: total de la fila frente al mayor de la tabla, repartido en",
+  "web.usage.chart.title": "Gr\xE1fico de tokens por d\xEDa",
+  "web.usage.chart.summary": "{period}. {total} tokens en total. D\xEDas con consumo: {days}; el de m\xE1s consumo fue {peak}, con {peakTotal} tokens. Cada barra es un d\xEDa, apilada por modelo. Las cifras est\xE1n en la tabla \xABPor d\xEDa\xBB.",
+  "web.usage.chart.legend": "Modelos:",
   "web.usage.empty": "A\xFAn no hay consumo registrado en este periodo.",
   "web.usage.byModel": "Por modelo",
   "web.usage.byTask": "Por tarea",
@@ -8314,6 +8317,9 @@ Give it to the person once as a clickable link (for example "[Open Wayfinder on 
   "web.usage.announce": "Period: {period}. {total} tokens in total.",
   "web.usage.note": "An estimate from what Claude Code keeps in its transcripts; it may differ from /usage. It only counts what was recorded since a Wayfinder version that collects it was installed. It does not include Codex or other agents.",
   "web.usage.legend": "Bars: row total against the largest in the table, split into",
+  "web.usage.chart.title": "Chart of tokens per day",
+  "web.usage.chart.summary": "{period}. {total} tokens in total. Days with usage: {days}; the busiest was {peak}, with {peakTotal} tokens. Each bar is one day, stacked by model. The figures are in the \u201CBy day\u201D table.",
+  "web.usage.chart.legend": "Models:",
   "web.usage.empty": "No usage recorded in this period yet.",
   "web.usage.byModel": "By model",
   "web.usage.byTask": "By task",
@@ -15681,8 +15687,9 @@ function readUsage(home, slug, from, to) {
       const taskModel = task.models.find((m) => m.model === line.model) ?? task.models[task.models.push({ model: line.model, ...zero() }) - 1];
       add(taskModel, line);
       tasks.set(taskKey, task);
-      const day = days.get(line.day) ?? { day: line.day, ...zero() };
+      const day = days.get(line.day) ?? { day: line.day, models: [], ...zero() };
       add(day, line);
+      add(day.models.find((m) => m.model === line.model) ?? day.models[day.models.push({ model: line.model, ...zero() }) - 1], line);
       days.set(line.day, day);
     }
   }
@@ -15692,6 +15699,7 @@ function readUsage(home, slug, from, to) {
   report.byTask = [...tasks.values()].sort((a, b) => Number(!a.task) - Number(!b.task) || Number(!a.shared.length) - Number(!b.shared.length) || byTotal(a, b));
   for (const task of report.byTask) task.models.sort(byTotal);
   report.byDay = [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
+  for (const day of report.byDay) day.models.sort(byTotal);
   return report;
 }
 

@@ -13,12 +13,14 @@ const TEXT = {
     byModel: 'Por modelo', byTask: 'Por tarea', byDay: 'Por día', empty: 'Aún no hay consumo registrado en este periodo.',
     shared: 'Compartido entre CON-1, CON-2', noTask: 'Sin tarea', missing: '(tarea no encontrada)', retry: 'Reintentar', total: 'Total',
     cols: ['Modelo', 'Entrada', 'Salida', 'Caché leída', 'Caché escrita', 'Total'], announce: 'Periodo: Últimos 7 días.',
+    chartTitle: 'Gráfico de tokens por día', models: 'Modelos:', daysWith: 'Días con consumo: 4', tableHint: 'tabla «Por día»',
   },
   en: {
     tab: 'Usage', views: 'Views', period: 'Period', last7: 'Last 7 days', last30: 'Last 30 days', last90: 'Last 90 days', all: 'All time',
     byModel: 'By model', byTask: 'By task', byDay: 'By day', empty: 'No usage recorded in this period yet.',
     shared: 'Shared among CON-1, CON-2', noTask: 'No task', missing: '(task not found)', retry: 'Retry', total: 'Total',
     cols: ['Model', 'Input', 'Output', 'Cache read', 'Cache written', 'Total'], announce: 'Period: Last 7 days.',
+    chartTitle: 'Chart of tokens per day', models: 'Models:', daysWith: 'Days with usage: 4', tableHint: '“By day” table',
   },
 } as const;
 
@@ -129,6 +131,78 @@ for (const lang of ['es', 'en'] as const) {
       const taskRegion = page.getByRole('region', { name: text.byTask });
       await expect(taskRegion.locator('.usage-bar')).toHaveCount(await taskRegion.locator('tbody tr').count());
       await expect(page.getByRole('region', { name: text.byDay }).locator('tbody .usage-bar')).toHaveCount(4);
+    });
+
+    test('chart per day: one decorative column per day stacked by model with the colours of the marks, a text summary and the figures in the table', async ({ page }) => {
+      await open(page);
+      const title = page.locator('.usage-chart-title');
+      await expect(title).toHaveText(text.chartTitle);
+      // Not a heading: «main h2» stays the three tables.
+      await expect(page.locator('main h2')).toHaveCount(3);
+      const summary = page.locator('#usage-chart-summary');
+      const total = (1234 + 300 + 55 + 87 + 9 + 41) * 3171;
+      await expect(summary).toContainText(nf.format(total));
+      await expect(summary).toContainText(text.daysWith);
+      await expect(summary).toContainText(`${localDay(new Date())}`);
+      await expect(summary).toContainText(nf.format((1234 + 87) * 3171));
+      await expect(summary).toContainText(text.tableHint);
+      const chart = page.locator('.usage-chart');
+      await expect(chart).toHaveAttribute('aria-hidden', 'true');
+      await expect(page.locator('.usage-chart-legend')).toHaveAttribute('aria-hidden', 'true');
+      await expect(page.locator('.usage-chart-legend .usage-legend-item')).toHaveText(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5-20251001']);
+      await expect(page.locator('.usage-chart-legend .usage-mark')).toHaveCount(3);
+      // The 30 days of the period, empty days included; only the 4 days with usage have segments.
+      const cols = chart.locator('.usage-chart-col');
+      await expect(cols).toHaveCount(30);
+      await expect(chart.locator('.usage-chart-bar')).toHaveCount(4);
+      await expect(cols.last().locator('.usage-chart-seg')).toHaveCount(2);
+      await expect(cols.last().locator('.usage-chart-seg').first()).toHaveClass(/usage-chart-seg-opus/);
+      await expect(cols.last().locator('.usage-chart-seg').last()).toHaveClass(/usage-chart-seg-sonnet/);
+      await expect(cols.last().locator('.usage-chart-day')).toHaveText(String(new Date().getDate()));
+      // Heights are proportional to the day total and the biggest day fills the plot.
+      const heights = await chart.locator('.usage-chart-bar').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().height));
+      const plot = await cols.last().locator('.usage-chart-plot').evaluate((n) => n.getBoundingClientRect().height);
+      expect(Math.max(...heights)).toBeCloseTo(plot - 1, 0);
+      expect(heights.slice().sort((a, b) => b - a)[1] / Math.max(...heights)).toBeCloseTo(3550 / 13210, 1);
+      // Same colours as the marks of the legend, one per family.
+      const colours = await page.evaluate(() => {
+        const bg = (n: Element) => getComputedStyle(n).backgroundColor;
+        const marks = [...document.querySelectorAll('.usage-chart-legend .usage-mark')].map(bg);
+        const segs = ['opus', 'sonnet', 'haiku'].map((f) => bg(document.querySelector(`.usage-chart-seg-${f}`)!));
+        return { marks, segs };
+      });
+      expect(colours.segs).toEqual(colours.marks);
+      expect(new Set(colours.segs).size).toBe(3);
+      // The «Por día» table has the models of each day (mark, name and total), and the figures.
+      const dayRow = page.getByRole('region', { name: text.byDay }).locator('tbody tr').filter({ hasText: localDay(new Date()) });
+      await expect(dayRow.locator('th .usage-day-models li')).toHaveText([`claude-opus-5-5 · ${nf.format(1234 * 3171)}`, `claude-sonnet-5-5 · ${nf.format(87 * 3171)}`]);
+      await expect(dayRow.locator('th .usage-mark')).toHaveCount(2);
+      for (const mark of await dayRow.locator('th .usage-mark').all()) await expect(mark).toHaveAttribute('aria-hidden', 'true');
+      // 30 days fit: the chart is not a tab stop nor a region.
+      const scroller = page.locator('.usage-chart-scroll');
+      await expect(scroller).not.toHaveAttribute('tabindex', /.*/);
+      await expect(scroller).not.toHaveAttribute('role', /.*/);
+    });
+
+    test('chart per day: many days scroll inside their own region, which the keyboard reaches, and the page never scrolls sideways', async ({ page }) => {
+      for (const width of [1280, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page);
+        await page.getByRole('combobox', { name: text.period }).selectOption({ label: text.all });
+        const cols = page.locator('.usage-chart-col');
+        await expect(cols).toHaveCount(121);
+        const region = page.getByRole('region', { name: text.chartTitle });
+        await expect(region).toHaveAttribute('tabindex', '0');
+        await expect(region).toHaveAccessibleDescription(new RegExp(text.tableHint));
+        const { scroll, client, left } = await region.evaluate((n) => ({ scroll: n.scrollWidth, client: n.clientWidth, left: n.scrollLeft }));
+        expect(scroll).toBeGreaterThan(client);
+        expect(left, 'the latest days are in view').toBeGreaterThan(0);
+        await region.focus();
+        await expect(region).toBeFocused();
+        await noHorizontalScroll(page);
+        // Each month shows its name at its first day.
+        expect(await page.locator('.usage-chart-month').allInnerTexts()).toContain(new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), 1))));
+      }
     });
 
     test('the period changes the data, is announced, and is remembered per project', async ({ page }) => {

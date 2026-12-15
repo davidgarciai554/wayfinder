@@ -314,7 +314,8 @@ export interface UsageReport {
   byModel: Array<Counters & { model: string }>;
   /** One row per task, then one per set of tasks that shared the usage, then the usage without a task. */
   byTask: Array<Counters & { task: string | null; shared: string[]; models: Array<Counters & { model: string }> }>;
-  byDay: Array<Counters & { day: string }>;
+  /** Each day also carries its split by model, largest first (same shape as byTask[].models). */
+  byDay: Array<Counters & { day: string; models: Array<Counters & { model: string }> }>;
 }
 
 /** Usage between two local days (AAAA-MM-DD, both included). Unreadable lines and unknown versions are skipped. */
@@ -326,7 +327,7 @@ export function readUsage(home: string, slug: string, from: string, to: string):
   const months = readdirSync(dir).filter((n) => /^\d{4}-\d{2}\.jsonl$/.test(n) && n.slice(0, 7) >= from.slice(0, 7) && n.slice(0, 7) <= to.slice(0, 7)).sort();
   const models = new Map<string, Counters & { model: string }>();
   const tasks = new Map<string, UsageReport['byTask'][number]>();
-  const days = new Map<string, Counters & { day: string }>();
+  const days = new Map<string, UsageReport['byDay'][number]>();
   for (const month of months) {
     let text: string;
     try {
@@ -353,8 +354,9 @@ export function readUsage(home: string, slug: string, from: string, to: string):
       const taskModel = task.models.find((m) => m.model === line.model) ?? task.models[task.models.push({ model: line.model, ...zero() }) - 1]!;
       add(taskModel, line);
       tasks.set(taskKey, task);
-      const day = days.get(line.day) ?? { day: line.day, ...zero() };
+      const day = days.get(line.day) ?? { day: line.day, models: [], ...zero() };
       add(day, line);
+      add(day.models.find((m) => m.model === line.model) ?? day.models[day.models.push({ model: line.model, ...zero() }) - 1]!, line);
       days.set(line.day, day);
     }
   }
@@ -364,5 +366,6 @@ export function readUsage(home: string, slug: string, from: string, to: string):
   report.byTask = [...tasks.values()].sort((a, b) => Number(!a.task) - Number(!b.task) || Number(!a.shared.length) - Number(!b.shared.length) || byTotal(a, b));
   for (const task of report.byTask) task.models.sort(byTotal);
   report.byDay = [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
+  for (const day of report.byDay) day.models.sort(byTotal);
   return report;
 }
