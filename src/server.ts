@@ -16,6 +16,8 @@ import { findSecrets } from './store/secrets.ts';
 import type { Status } from './store/transitions.ts';
 import { createTask, dependencyStates, listTasks, readTask, readTaskForWrite, reopenTarget, setStatus, type Task, type WriteResult } from './store/tasks.ts';
 import { checkFormat, formatWarning } from './store/format.ts';
+import { readUsage } from './store/usage.ts';
+import { localDay } from './store/time.ts';
 
 export interface ServeOptions {
   home: string;
@@ -84,7 +86,35 @@ const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
 const MAX_JSON = 256 * 1024;
 /** Store errors caused by the current state of the task (or of the data folder, WAY-24) rather than by the request. */
 const CONFLICT_KEYS = new Set(['store.conflict', 'store.invalidTransition', 'store.dataNewer', 'store.taskUnknownStatus']);
+/** Longest period the usage endpoint reads (plan WAYF-20); `from=all` is the only way past it. */
+const USAGE_MAX_DAYS = 366;
+const USAGE_DEFAULT_DAYS = 30;
 const NOT_FOUND_KEYS = new Set(['store.projectNotFound', 'store.taskNotFound', 'store.errorNotFound']);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** A real calendar day: AAAA-MM-DD that survives a round trip (rejects 2026-02-31). */
+function parseDay(value: string | null): number | null {
+  if (!value || !DAY_RE.test(value)) return null;
+  const ms = Date.parse(`${value}T00:00:00Z`);
+  return Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== value ? null : ms;
+}
+const dayAt = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+/**
+ * The days the usage endpoint reads. Default: the last 30 days ending today. `from=all` reads
+ * every recorded day. Anything else must be real days, from not after to, at most 366 days.
+ */
+function usageRange(query: URLSearchParams, today: string): { from: string; to: string; all: boolean } {
+  const fail = () => new WayfinderError('store.invalidUsageRange', { max: USAGE_MAX_DAYS });
+  const rawTo = query.get('to');
+  const rawFrom = query.get('from');
+  const to = rawTo === null ? parseDay(today) : parseDay(rawTo);
+  if (to === null) throw fail();
+  if (rawFrom === 'all') return { from: '1970-01-01', to: dayAt(to), all: true };
+  const from = rawFrom === null ? to - (USAGE_DEFAULT_DAYS - 1) * DAY_MS : parseDay(rawFrom);
+  if (from === null || from > to || (to - from) / DAY_MS + 1 > USAGE_MAX_DAYS) throw fail();
+  return { from: dayAt(from), to: dayAt(to), all: false };
+}
 
 function errorMeta(error: ErrorRecord) {
   return { id: error.id, title: error.title, status: error.status, kind: error.kind, task: error.task, created: error.created, updated: error.updated };
@@ -287,6 +317,22 @@ export function startServer(options: ServeOptions): Promise<RunningServer> {
       );
       const history = parseEntries(error.history).map((e) => ({ n: e.n, date: e.date, time: e.time, html: md.render(e.text, { generated: true }) }));
       return json(res, 200, { ...errorMeta(error), taskTitle, causeKind: error.causeKind, files: error.files, fields, history });
+    }
+    if (parts[2] === 'usage' && parts.length === 3) {
+      const range = usageRange(new URL(req.url ?? '/', 'http://localhost').searchParams, localDay(new Date()));
+      const report = readUsage(home, slug, range.from, range.to);
+      const tasks = new Map(listTasks(home, slug).tasks.map((x) => [x.id, x]));
+      return json(res, 200, {
+        ...range,
+        totals: report.totals,
+        byModel: report.byModel,
+        // The task as it is now; a task that no longer exists keeps its ID and has found: false.
+        byTask: report.byTask.map((row) => {
+          const task = row.task ? tasks.get(row.task) : undefined;
+          return { ...row, title: task?.title ?? null, status: task?.status ?? null, found: row.task ? Boolean(task) : null };
+        }),
+        byDay: report.byDay,
+      });
     }
     if (parts[2] === 'log' && parts.length === 3) {
       const dir = safeJoin(projectDir(home, slug), 'log');

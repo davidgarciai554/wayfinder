@@ -51,3 +51,29 @@ for (const [theme, map] of Object.entries(themes)) {
     }
   });
 }
+
+// Usage bars (docs/design/DESIGN.md, «Consumo»): marks and segments are non-text content on the surface and the column.
+const COUNTERS = ['usage-in', 'usage-out', 'usage-cache-read', 'usage-cache-write'];
+const MODELS = ['opus', 'sonnet', 'haiku', 'other'].map((m) => `usage-model-${m}`);
+const lum = (map: Record<string, string>, token: string) => luminance(map[`wf-${token}`]);
+
+for (const [theme, map] of Object.entries(themes)) {
+  test(`usage bars and model marks ≥ 3:1 on the surface and the column in the ${theme} theme`, () => {
+    for (const token of [...COUNTERS, ...MODELS]) {
+      for (const bg of ['surface', 'column']) {
+        const ratio = contrast(map[`wf-${token}`], map[`wf-${bg}`]);
+        assert.ok(ratio >= 3, `${theme}: ${token} on ${bg} = ${ratio.toFixed(2)}:1`);
+      }
+    }
+  });
+  test(`usage segments climb in lightness, so neighbours differ in greyscale in the ${theme} theme`, () => {
+    for (let i = 1; i < COUNTERS.length; i++) {
+      const ratio = contrast(map[`wf-${COUNTERS[i - 1]}`], map[`wf-${COUNTERS[i]}`]);
+      assert.ok(lum(map, COUNTERS[i]) > lum(map, COUNTERS[i - 1]), `${theme}: ${COUNTERS[i]} is not lighter than ${COUNTERS[i - 1]}`);
+      assert.ok(ratio >= 1.1, `${theme}: ${COUNTERS[i - 1]} / ${COUNTERS[i]} = ${ratio.toFixed(2)}:1`);
+    }
+  });
+  test(`model marks are never the same colour in the ${theme} theme`, () => {
+    assert.equal(new Set(MODELS.map((m) => map[`wf-${m}`])).size, MODELS.length);
+  });
+}

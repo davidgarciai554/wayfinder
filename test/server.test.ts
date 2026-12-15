@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { request } from 'node:http';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startServer, type RunningServer } from '../src/server.ts';
@@ -12,6 +12,7 @@ import { setGitRunner } from '../src/store/git.ts';
 import { WayfinderError } from '../src/store/errors.ts';
 import { createServer as createNetServer } from 'node:net';
 import { once } from 'node:events';
+import { localDay } from '../src/store/time.ts';
 import { commitCount, gitOut, makeHome, makeProject, tree } from './helpers.ts';
 
 const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
@@ -684,4 +685,98 @@ test('WAY-34: an asset under a Windows reserved slug answers 4xx and the server 
   }
   const after = await get(port, '/api/projects');
   assert.equal(after.status, 200);
+});
+
+test('usage: aggregates by model, task and day, names tasks as they are now, and validates the period', async (t) => {
+  const { home, port } = await serve(t);
+  createTask(home, 'demo', { title: 'Primera tarea' }, 'web');
+  const line = (day: string, model: string, task: string | null, n: number, extra: Record<string, unknown> = {}) =>
+    JSON.stringify({ v: 1, day, agent: 'claude', model, task, via: task ? 'focus' : 'none', shared: [], in: n, out: n * 2, cacheRead: n * 3, cacheWrite: n * 4, messages: 1, ...extra });
+  const dir = join(home, 'projects', 'demo', 'usage');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, '2026-12.jsonl'), [
+    line('2026-12-10', 'claude-opus-5-5', 'WF-1', 1),
+    line('2026-12-10', 'claude-sonnet-5-5', 'WF-1', 2),
+    line('2026-12-11', 'claude-opus-5-5', 'WF-9', 4),
+    line('2026-12-11', 'claude-opus-5-5', null, 8, { via: 'shared', shared: ['WF-2', 'WF-1'] }),
+    line('2026-12-12', 'claude-opus-5-5', null, 16),
+    'not json',
+    line('2026-12-12', 'claude-opus-5-5', 'WF-1', 32, { v: 2 }),
+  ].join('\n') + '\n');
+  writeFileSync(join(dir, '2026-11.jsonl'), line('2026-11-30', 'claude-haiku-4-5-20251001', 'WF-1', 64) + '\n');
+
+  const read = async (query: string) => {
+    const r = await get(port, `/api/projects/demo/usage${query}`);
+    return { status: r.status, body: JSON.parse(r.body) };
+  };
+  const total = (c: { in: number; out: number; cacheRead: number; cacheWrite: number }) => c.in + c.out + c.cacheRead + c.cacheWrite;
+
+  const december = await read('?from=2026-12-01&to=2026-12-31');
+  assert.equal(december.status, 200);
+  assert.deepEqual([december.body.from, december.body.to, december.body.all], ['2026-12-01', '2026-12-31', false]);
+  assert.equal(december.body.totals.messages, 5);
+  assert.equal(december.body.totals.in, 31);
+  assert.deepEqual(december.body.byModel.map((m: { model: string; in: number }) => [m.model, m.in]), [['claude-opus-5-5', 29], ['claude-sonnet-5-5', 2]]);
+  assert.deepEqual(
+    december.body.byTask.map((r: { task: string | null; shared: string[]; title: string | null; status: string | null; found: boolean | null }) => [r.task, r.shared, r.title, r.status, r.found]),
+    [
+      ['WF-9', [], null, null, false],
+      ['WF-1', [], 'Primera tarea', 'todo', true],
+      [null, ['WF-1', 'WF-2'], null, null, null],
+      [null, [], null, null, null],
+    ],
+  );
+  assert.deepEqual(december.body.byTask[1].models.map((m: { model: string }) => m.model), ['claude-sonnet-5-5', 'claude-opus-5-5']);
+  assert.deepEqual(december.body.byDay.map((d: { day: string }) => d.day), ['2026-12-10', '2026-12-11', '2026-12-12']);
+  // Day × model (the chart of the Usage tab): each day splits by model, largest first, and the split adds up to the day.
+  assert.deepEqual(
+    december.body.byDay.map((d: { day: string; models: Array<{ model: string; in: number }> }) => [d.day, d.models.map((m) => [m.model, m.in])]),
+    [
+      ['2026-12-10', [['claude-sonnet-5-5', 2], ['claude-opus-5-5', 1]]],
+      ['2026-12-11', [['claude-opus-5-5', 12]]],
+      ['2026-12-12', [['claude-opus-5-5', 16]]],
+    ],
+  );
+  for (const day of december.body.byDay) {
+    assert.equal(day.models.reduce((n: number, m: { in: number; out: number; cacheRead: number; cacheWrite: number }) => n + total(m), 0), total(day), day.day);
+    assert.equal(day.models.reduce((n: number, m: { messages: number }) => n + m.messages, 0), day.messages, day.day);
+  }
+  assert.deepEqual(Object.keys(december.body.byDay[0]).sort(), ['cacheRead', 'cacheWrite', 'day', 'in', 'messages', 'models', 'out']);
+  for (const key of ['byModel', 'byTask', 'byDay']) {
+    const sumOf = december.body[key].reduce((n: number, row: { in: number; out: number; cacheRead: number; cacheWrite: number }) => n + total(row), 0);
+    assert.equal(sumOf, total(december.body.totals), key);
+  }
+
+  const narrow = await read('?from=2026-12-11&to=2026-12-11');
+  assert.equal(narrow.body.totals.messages, 2);
+  assert.equal((await read('?from=all&to=2026-12-31')).body.totals.messages, 6);
+  assert.equal((await read('?from=all&to=2026-12-31')).body.all, true);
+
+  makeProject(home, 'recent', 'RE');
+  const todayDay = localDay(new Date());
+  const longAgo = localDay(new Date(Date.now() - 40 * 86_400_000));
+  const recentDir = join(home, 'projects', 'recent', 'usage');
+  mkdirSync(recentDir, { recursive: true });
+  writeFileSync(join(recentDir, `${todayDay.slice(0, 7)}.jsonl`), `${line(todayDay, 'claude-opus-5-5', null, 1)}\n`);
+  const olderFile = join(recentDir, `${longAgo.slice(0, 7)}.jsonl`);
+  appendFileSync(olderFile, `${line(longAgo, 'claude-opus-5-5', null, 1)}\n`);
+  const recent = JSON.parse((await get(port, '/api/projects/recent/usage')).body);
+  assert.equal(recent.all, false);
+  assert.equal(recent.to, todayDay);
+  assert.equal((Date.parse(`${recent.to}T00:00:00Z`) - Date.parse(`${recent.from}T00:00:00Z`)) / 86_400_000 + 1, 30);
+  assert.equal(recent.totals.messages, 1);
+  assert.deepEqual(recent.byDay.map((d: { day: string }) => d.day), [todayDay]);
+  const empty = JSON.parse((await get(port, '/api/projects/demo/usage?from=2026-01-01&to=2026-01-31')).body);
+  assert.equal(empty.totals.messages, 0);
+  assert.deepEqual(empty.byModel, []);
+  assert.deepEqual(empty.byDay, []);
+
+  for (const bad of ['?from=2026-12-02&to=2026-12-01', '?from=2026-02-31&to=2026-03-01', '?from=hoy', '?to=ayer', '?from=2025-12-01&to=2026-12-31', '?from=2026-12-01&to=2026-12-01x']) {
+    const r = await get(port, `/api/projects/demo/usage${bad}`);
+    assert.equal(r.status, 400, bad);
+    assert.match(JSON.parse(r.body).error, /Invalid usage period/, bad);
+  }
+  assert.equal((await read('?from=2025-12-01&to=2026-11-30')).status, 200);
+  assert.equal((await get(port, '/api/projects/nope/usage')).status, 404);
+  assert.equal((await get(port, '/api/projects/demo/usage/extra')).status, 404);
 });

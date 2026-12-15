@@ -162,7 +162,7 @@ function timeEl(iso) {
 }
 
 // ---------- routing ----------
-const PAGES = ['board', 'task', 'log', 'errors', 'assets', 'project'];
+const PAGES = ['board', 'task', 'log', 'errors', 'usage', 'assets', 'project'];
 function parseHash() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const [slug, page = 'board', id, sub] = parts;
@@ -189,7 +189,7 @@ function renderChrome() {
   if (!hasProject) return;
   const current = view.page === 'task' ? 'board' : view.page;
   tabs.replaceChildren(
-    ...['board', 'log', 'errors', 'assets', 'project'].map((page) =>
+    ...['board', 'log', 'errors', 'usage', 'assets', 'project'].map((page) =>
       el('a', { href: href(view.slug, page), 'aria-current': page === current ? 'page' : null, text: t(`web.tab.${page}`) }),
     ),
   );
@@ -978,6 +978,198 @@ async function renderProject() {
   );
 }
 
+// ---------- usage (read only) ----------
+const USAGE_PERIODS = ['7', '30', '90', 'all'];
+const USAGE_COUNTERS = ['in', 'out', 'cacheRead', 'cacheWrite'];
+/** The person changed the period: the next paint says so in the status region. */
+let announceUsage = false;
+
+function localDay(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+}
+
+/** The days of a period, counted back from today on this browser's clock; 'all' asks for every recorded day. */
+function usageQuery(period) {
+  if (period === 'all') return 'from=all';
+  const today = new Date();
+  const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (Number(period) - 1));
+  return `from=${localDay(first)}&to=${localDay(today)}`;
+}
+
+const usageTotal = (c) => c.in + c.out + c.cacheRead + c.cacheWrite;
+
+/** A model keeps one colour and one shape for its family (docs/design/DESIGN.md, «Consumo»); the name stays in the cell. */
+const modelFamily = (model) => (/opus/i.test(model) ? 'opus' : /sonnet/i.test(model) ? 'sonnet' : /haiku/i.test(model) ? 'haiku' : 'other');
+const modelMark = (model) => el('span', { class: `usage-mark usage-mark-${modelFamily(model)}`, 'aria-hidden': 'true' });
+
+/** Decorative bar: its length is the row total against the largest of the table, split by counter. The figures stay in the cells. */
+function usageBar(c, max) {
+  const fill = el('div', { class: 'usage-bar-fill' });
+  const total = usageTotal(c);
+  if (max > 0 && total > 0) {
+    fill.style.width = `${(total / max) * 100}%`;
+    for (const key of USAGE_COUNTERS) {
+      if (c[key] <= 0) continue;
+      const seg = el('span', { class: `usage-seg usage-seg-${key}` });
+      seg.style.flexGrow = String(c[key]);
+      fill.append(seg);
+    }
+  }
+  return el('div', { class: 'usage-bar', 'aria-hidden': 'true' }, fill);
+}
+
+function usageLegend() {
+  return el('p', { class: 'usage-legend', 'aria-hidden': 'true' }, el('span', { text: t('web.usage.legend') }),
+    ...USAGE_COUNTERS.map((key) => el('span', { class: 'usage-legend-item' }, el('span', { class: `usage-swatch usage-seg-${key}` }), t(`web.usage.col.${key}`))));
+}
+
+const MODEL_FAMILIES = ['opus', 'sonnet', 'haiku', 'other'];
+const DAY_MS = 24 * 60 * 60 * 1000;
+const dayMs = (day) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)));
+
+/** Every calendar day from the first to the last, so a gap in the usage is an empty slot and not a squeezed axis. */
+function daysBetween(first, last) {
+  const days = [];
+  for (let ms = dayMs(first); ms <= dayMs(last); ms += DAY_MS) days.push(new Date(ms).toISOString().slice(0, 10));
+  return days;
+}
+
+/**
+ * One column per day, stacked by model with the colours of the model marks. Decorative (aria-hidden): the
+ * summary above it says the same in words and the figures stay in the «Por día» table.
+ */
+function usageChart(data, period, fmt, periodLabel) {
+  const byDay = new Map(data.byDay.map((d) => [d.day, d]));
+  const days = data.byDay.length ? daysBetween(period === 'all' ? data.byDay[0].day : data.from, data.to) : [];
+  const max = Math.max(0, ...data.byDay.map(usageTotal));
+  const peak = data.byDay.find((d) => usageTotal(d) === max);
+  const family = (model) => MODEL_FAMILIES.indexOf(modelFamily(model));
+  const month = new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' });
+  const models = [...new Set(data.byDay.flatMap((d) => d.models.map((m) => m.model)))].sort((a, b) => family(a) - family(b) || a.localeCompare(b));
+
+  const column = (day, index) => {
+    const entry = byDay.get(day);
+    const bar = entry && max > 0 ? el('div', { class: 'usage-chart-bar' }) : null;
+    if (bar) {
+      bar.style.height = `${Math.max((usageTotal(entry) / max) * 100, 2)}%`;
+      for (const m of [...entry.models].sort((a, b) => family(a.model) - family(b.model) || a.model.localeCompare(b.model))) {
+        const seg = el('span', { class: `usage-chart-seg usage-chart-seg-${modelFamily(m.model)}` });
+        seg.style.flexGrow = String(usageTotal(m));
+        bar.append(seg);
+      }
+    }
+    const first = index === 0 || day.endsWith('-01');
+    return el('div', { class: 'usage-chart-col' },
+      el('div', { class: 'usage-chart-plot' }, bar),
+      el('span', { class: 'usage-chart-day', text: String(Number(day.slice(8, 10))) }),
+      el('span', { class: 'usage-chart-month', text: first ? month.format(new Date(dayMs(day))) : '' }));
+  };
+
+  const summary = el('p', { id: 'usage-chart-summary', class: 'hint usage-chart-summary',
+    text: t('web.usage.chart.summary', { period: periodLabel, days: data.byDay.length, total: fmt(usageTotal(data.totals)), peak: peak.day, peakTotal: fmt(max) }) });
+  const legend = el('p', { class: 'usage-chart-legend', 'aria-hidden': 'true' }, el('span', { text: t('web.usage.chart.legend') }),
+    ...models.map((m) => el('span', { class: 'usage-legend-item' }, modelMark(m), el('span', { class: 'mono', text: m }))));
+  const scroller = el('div', { class: 'usage-chart-scroll' }, el('div', { class: 'usage-chart', 'aria-hidden': 'true' }, ...days.map(column)));
+  // A scroll area is a tab stop and a named region only while it does not fit (so the keyboard can reach it).
+  const sync = () => {
+    const overflows = scroller.scrollWidth > scroller.clientWidth;
+    for (const [name, value] of Object.entries({ role: 'region', 'aria-labelledby': 'usage-chart-title', 'aria-describedby': 'usage-chart-summary', tabindex: '0', 'data-focus': 'usage-chart' })) {
+      if (overflows) scroller.setAttribute(name, value);
+      else scroller.removeAttribute(name);
+    }
+  };
+  new ResizeObserver(sync).observe(scroller);
+  const section = el('div', { class: 'usage-section usage-chart-section' },
+    el('p', { id: 'usage-chart-title', class: 'usage-chart-title', text: t('web.usage.chart.title') }), summary, legend, scroller);
+  // After it is in the page: most recent days in view when the chart scrolls.
+  return { section, reveal: () => { sync(); scroller.scrollLeft = scroller.scrollWidth; } };
+}
+
+async function renderUsage() {
+  const slug = encodeURIComponent(view.slug);
+  const prefKey = `usagePeriod.${view.slug}`;
+  const stored = readTextPref(prefKey);
+  const period = USAGE_PERIODS.includes(stored) ? stored : '30';
+  const periodLabel = t(`web.usage.period.${period}`);
+  const data = await api(`/api/projects/${slug}/usage?${usageQuery(period)}`);
+  const number = new Intl.NumberFormat(lang, { useGrouping: 'always' });
+  const fmt = (n) => number.format(n);
+
+  const head = el('div', { class: 'page-head' }, el('h1', { text: t('web.tab.usage') }));
+  const select = el('select', {
+    id: 'usage-period', 'data-focus': 'usage-period',
+    onchange: (e) => { writePref(prefKey, e.currentTarget.value); announceUsage = true; render({ keepFocus: true, focus: 'usage-period' }); },
+  }, USAGE_PERIODS.map((p) => el('option', { value: p, selected: p === period, text: t(`web.usage.period.${p}`) })));
+  const controls = el('div', { class: 'usage-controls' }, el('label', { for: 'usage-period', text: t('web.usage.period') }), select);
+  const note = el('p', { class: 'hint usage-note', text: t('web.usage.note') });
+  const announce = () => {
+    if (!announceUsage) return;
+    announceUsage = false;
+    setLive(t('web.usage.announce', { period: periodLabel, total: fmt(usageTotal(data.totals)) }));
+  };
+
+  if (data.byModel.length === 0) {
+    main.replaceChildren(head, controls, note, el('p', { class: 'empty', text: t('web.usage.empty') }));
+    announce();
+    return;
+  }
+
+  const numberCells = (c, tag = 'td') => [...USAGE_COUNTERS, 'total'].map((key) =>
+    el(tag, { class: 'num', text: fmt(key === 'total' ? usageTotal(c) : c[key]) }));
+  const headRow = (firstLabel) => el('tr', {},
+    el('th', { scope: 'col', text: firstLabel }),
+    ...[...USAGE_COUNTERS, 'total'].map((key) => el('th', { scope: 'col', class: 'num', text: t(`web.usage.col.${key}`) })));
+  const totalRow = () => el('tr', {}, el('th', { scope: 'row', text: t('web.usage.col.total') }), ...numberCells(data.totals));
+  // Each table is its own named region, so it can scroll sideways and be reached with the keyboard
+  // when it does not fit; the page itself never scrolls sideways (WCAG 1.4.10).
+  const section = (id, title, caption, table) => el('div', { class: 'usage-section' },
+    el('h2', { id: `usage-${id}`, tabindex: '-1', 'data-focus': `usage-${id}`, text: title }),
+    usageLegend(),
+    el('div', { class: 'table-scroll', role: 'region', 'aria-labelledby': `usage-${id}`, tabindex: '0', 'data-focus': `usage-${id}-table` },
+      el('table', { class: 'usage-table' }, el('caption', { class: 'visually-hidden', text: t(caption, { period: periodLabel }) }), ...table)));
+  const modelRows = (rows, max, sub) => rows.map((m) => el('tr', { class: sub ? 'usage-model' : null },
+    el('th', { scope: 'row', class: 'mono' }, el('div', { class: 'usage-name' }, modelMark(m.model), m.model), usageBar(m, max)), ...numberCells(m)));
+  const maxOf = (rows) => Math.max(0, ...rows.map(usageTotal));
+
+  const byModel = section('model', t('web.usage.byModel'), 'web.usage.caption.model', [
+    el('thead', {}, headRow(t('web.usage.col.model'))),
+    el('tbody', {}, modelRows(data.byModel, maxOf(data.byModel))),
+    el('tfoot', {}, totalRow()),
+  ]);
+
+  const taskHeader = (row) => {
+    if (row.task && row.found) {
+      return [el('a', { href: href(view.slug, 'task', row.task), 'data-focus': `task:${row.task}` }, el('span', { class: 'mono', text: row.task }), ` · ${row.title}`), ' ', statusPill(row.status)];
+    }
+    if (row.task) return [el('span', { class: 'mono', text: row.task }), el('span', { class: 'muted', text: ` ${t('web.usage.taskMissing')}` })];
+    return [t(row.shared.length ? 'web.usage.shared' : 'web.usage.noTask', { ids: row.shared.join(', ') })];
+  };
+  const taskMax = maxOf(data.byTask);
+  const byTask = section('task', t('web.usage.byTask'), 'web.usage.caption.task', [
+    el('thead', {}, headRow(t('web.usage.col.task'))),
+    ...data.byTask.map((row) => el('tbody', {},
+      el('tr', { class: 'usage-task' }, el('th', { scope: 'rowgroup' }, el('div', {}, ...taskHeader(row)), usageBar(row, taskMax)), ...numberCells(row)),
+      ...modelRows(row.models, taskMax, true))),
+    el('tfoot', {}, totalRow()),
+  ]);
+
+  const dayMax = maxOf(data.byDay);
+  const byDay = section('day', t('web.usage.byDay'), 'web.usage.caption.day', [
+    el('thead', {}, headRow(t('web.usage.col.day'))),
+    el('tbody', {}, data.byDay.map((d) => el('tr', {},
+      el('th', { scope: 'row', class: 'mono' }, el('div', { text: d.day }), usageBar(d, dayMax),
+        el('ul', { class: 'usage-day-models' }, d.models.map((m) => el('li', { class: 'usage-name' }, modelMark(m.model), `${m.model} · ${fmt(usageTotal(m))}`)))),
+      ...numberCells(d)))),
+    el('tfoot', {}, totalRow()),
+  ]);
+
+  const chart = usageChart(data, period, fmt, periodLabel);
+  main.replaceChildren(head, controls, note, chart.section, byModel, byTask, byDay);
+  chart.reveal();
+  announce();
+}
+
 // ---------- projects ----------
 function renderProjects() {
   if (projects.length === 0) {
@@ -1035,6 +1227,7 @@ async function doRender(keepFocus, firstPaint, focus) {
     else if (view.page === 'task') await renderBoard();
     else if (view.page === 'log') await renderLog();
     else if (view.page === 'errors') await renderErrors();
+    else if (view.page === 'usage') await renderUsage();
     else if (view.page === 'assets') await renderAssets();
     else if (view.page === 'project') await renderProject();
     const onTask = view.page === 'task' && projects.some((p) => p.slug === view.slug);

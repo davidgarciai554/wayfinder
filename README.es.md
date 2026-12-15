@@ -268,7 +268,7 @@ Escribe la orden con el ID, por ejemplo «aprueba WAY-4». Para varias a la vez,
 
 ### Consumo de tokens
 
-Al terminar cada respuesta (hook Stop) y al cerrar la sesión (hook SessionEnd), Wayfinder anota cuántos tokens ha gastado Claude Code en un proyecto registrado: entrada, salida, caché leída y caché escrita, por modelo, día y tarea. Cuenta también los subagentes, con su propio modelo. De momento solo se guarda; la pestaña para verlo llegará en una versión posterior.
+Al terminar cada respuesta (hook Stop) y al cerrar la sesión (hook SessionEnd), Wayfinder anota cuántos tokens ha gastado Claude Code en un proyecto registrado: entrada, salida, caché leída y caché escrita, por modelo, día y tarea. Cuenta también los subagentes, con su propio modelo. Se ve en la pestaña «Consumo» de la web (`#/<proyecto>/usage`): un gráfico de barras por día (apilado por modelo) y tablas por modelo, por tarea y por día, para los últimos 7, 30 o 90 días o todo lo registrado. No muestra dinero: solo tokens.
 
 - **De dónde sale:** del transcript que Claude Code escribe en tu PC y pasa a los hooks. Es una estimación: puede diferir de `/usage`. El formato del transcript no es un contrato público, así que con una versión nueva de Claude Code el consumo podría dejar de contarse, pero nunca rompe la sesión.
 - **A qué tarea va:** a la última tarea que Claude puso en curso o anotó con `wf_log` en esa sesión, si sigue en curso. Si no, a la única tarea en curso; con varias, a «compartido» entre ellas; sin ninguna, a «sin tarea».

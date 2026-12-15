@@ -1,7 +1,7 @@
 # Plan: panel de consumo de tokens por modelo y por tarea
 
 > Estado: aprobado
-> Versión: v1
+> Versión: v1.1
 > Aprobación: Chidev (2026-12-15 13:31): «apruebo». El plan v1 queda aprobado con D1 A, D2 A, D3 sin dinero, D4 Codex aparte y D5 sin importar el consumo anterior.
 > Clasificación: sensible + interfaz (plan breve, sin mesa redonda; revisión ciega con 2 revisores)
 > Fecha: 2026-12-15 · Base: `main` en 2959bda · Autor: WAYF-20
@@ -226,3 +226,11 @@ Un incremento por PR, contra `main`. Si se aprueban A en D1–D5, son dos PR obl
 | 1 (v1) | b | P2 | El autorrefresco en cada Stop podía perder el estado de la vista. | Incorporado (criterio y e2e). |
 | 1 (v1) | b | P3 | Faltaban el contraste y el anuncio del cambio de periodo. | Incorporado en los criterios. |
 | 1 (v1) | b | P3 | La nota del panel debe decir que no cuenta Codex ni otros agentes. | Incorporado. |
+
+## Nota v1.1 (ajuste visual no material, pedido por Chidev)
+
+- **Petición (Chidev, 2026-12-15 14:37):** «Haz que se vea por colores para verlo visualmente más fácil».
+- **Qué cambia:** la pestaña «Consumo» (incremento 2) añade una barra proporcional por fila con segmentos para entrada, salida, caché leída y caché escrita, una marca de color y forma por modelo y una leyenda visible. Solo CSS y HTML nativos; las tablas accesibles y las cifras no cambian y las barras son decorativas (`aria-hidden`). No cambia la API, los datos recogidos ni el alcance funcional.
+- **Por qué no es material:** es presentación sobre los mismos datos. Matiza la decisión «tablas accesibles, sin gráficos» y la exclusión de gráficos del alcance: siguen sin librería de gráficos ni SVG, y el color nunca es la única vía (número en la celda, patrón en cada segmento, forma en cada marca). El plan sigue aprobado.
+- **Dónde queda:** tokens `--wf-usage-*` y su justificación en `docs/design/DESIGN.md`; contraste ≥ 3:1 en los dos temas y orden de luminosidad en `test/contrast.test.ts`; comprobaciones en `e2e/usage.spec.ts`; línea en `CHANGELOG.md`.
+- **Ampliación (Chidev, 2026-12-15 14:39): «Y barras de consumo».** Encima de las tablas, un gráfico de barras del consumo por día del periodo elegido, con cada barra apilada por modelo y los mismos colores, marcas y leyenda de modelo; la marca de modelo pasa también a «Por día». Para ello `GET /api/projects/<slug>/usage` añade `byDay[].models` (el desglose día × modelo, con la forma de `byTask[].models`); es un campo nuevo y los existentes no cambian. Sigue siendo solo CSS y HTML nativos, sin librería de gráficos ni SVG: el gráfico es `aria-hidden`, un resumen visible en texto (total, días con consumo y día de más consumo) lo describe y las cifras siguen en la tabla «Por día», donde cada día lista ahora sus modelos con marca, nombre y total. Con muchos días el gráfico se desplaza dentro de su propia región (con Tab y nombre solo cuando desborda) y la página no desborda a 320 px. Sin cambios en la recogida ni en el alcance funcional: sigue sin dinero ni Codex. Matiza de nuevo la exclusión de gráficos del alcance, ahora con barras apiladas hechas con `div`; el plan sigue aprobado.
