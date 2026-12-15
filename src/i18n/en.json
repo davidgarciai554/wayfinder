@@ -251,6 +251,7 @@
   "web.usage.period.all": "All time",
   "web.usage.announce": "Period: {period}. {total} tokens in total.",
   "web.usage.note": "An estimate from what Claude Code keeps in its transcripts; it may differ from /usage. It only counts what was recorded since a Wayfinder version that collects it was installed. It does not include Codex or other agents.",
+  "web.usage.legend": "Bars: row total against the largest in the table, split into",
   "web.usage.empty": "No usage recorded in this period yet.",
   "web.usage.byModel": "By model",
   "web.usage.byTask": "By task",

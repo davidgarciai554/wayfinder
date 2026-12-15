@@ -12,6 +12,7 @@ La 1.0.0 es la primera versión publicada y etiquetada; las copias anteriores se
 - Registro del consumo de tokens de Claude Code y sus subagentes por modelo, día y tarea, en los hooks Stop y SessionEnd. Solo guarda números, modelo, día e ID de tarea, fuera de git. Ver «Consumo de tokens» en el [README en español](README.es.md).
 
 - Pestaña «Consumo» en la web, con tablas accesibles de tokens por modelo (entrada, salida, caché leída y caché escrita), por tarea y por día, y selector de periodo (7, 30, 90 días o todo). Nueva ruta de lectura `GET /api/projects/<proyecto>/usage?from&to`.
+- La pestaña «Consumo» se lee por colores: una barra proporcional por fila con segmentos para entrada, salida, caché leída y caché escrita, una marca de color y forma por modelo y una leyenda. El número sigue en cada celda y los segmentos llevan además un patrón, para que se distingan en escala de grises y con daltonismo (v1.1 del plan, pedido por Chidev).
 
 ### Cambiado
 

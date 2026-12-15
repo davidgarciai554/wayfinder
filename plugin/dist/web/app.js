@@ -999,6 +999,31 @@ function usageQuery(period) {
 
 const usageTotal = (c) => c.in + c.out + c.cacheRead + c.cacheWrite;
 
+/** A model keeps one colour and one shape for its family (docs/design/DESIGN.md, «Consumo»); the name stays in the cell. */
+const modelFamily = (model) => (/opus/i.test(model) ? 'opus' : /sonnet/i.test(model) ? 'sonnet' : /haiku/i.test(model) ? 'haiku' : 'other');
+const modelMark = (model) => el('span', { class: `usage-mark usage-mark-${modelFamily(model)}`, 'aria-hidden': 'true' });
+
+/** Decorative bar: its length is the row total against the largest of the table, split by counter. The figures stay in the cells. */
+function usageBar(c, max) {
+  const fill = el('div', { class: 'usage-bar-fill' });
+  const total = usageTotal(c);
+  if (max > 0 && total > 0) {
+    fill.style.width = `${(total / max) * 100}%`;
+    for (const key of USAGE_COUNTERS) {
+      if (c[key] <= 0) continue;
+      const seg = el('span', { class: `usage-seg usage-seg-${key}` });
+      seg.style.flexGrow = String(c[key]);
+      fill.append(seg);
+    }
+  }
+  return el('div', { class: 'usage-bar', 'aria-hidden': 'true' }, fill);
+}
+
+function usageLegend() {
+  return el('p', { class: 'usage-legend', 'aria-hidden': 'true' }, el('span', { text: t('web.usage.legend') }),
+    ...USAGE_COUNTERS.map((key) => el('span', { class: 'usage-legend-item' }, el('span', { class: `usage-swatch usage-seg-${key}` }), t(`web.usage.col.${key}`))));
+}
+
 async function renderUsage() {
   const slug = encodeURIComponent(view.slug);
   const prefKey = `usagePeriod.${view.slug}`;
@@ -1038,14 +1063,16 @@ async function renderUsage() {
   // when it does not fit; the page itself never scrolls sideways (WCAG 1.4.10).
   const section = (id, title, caption, table) => el('div', { class: 'usage-section' },
     el('h2', { id: `usage-${id}`, tabindex: '-1', 'data-focus': `usage-${id}`, text: title }),
+    usageLegend(),
     el('div', { class: 'table-scroll', role: 'region', 'aria-labelledby': `usage-${id}`, tabindex: '0', 'data-focus': `usage-${id}-table` },
       el('table', { class: 'usage-table' }, el('caption', { class: 'visually-hidden', text: t(caption, { period: periodLabel }) }), ...table)));
-  const modelRows = (rows, sub) => rows.map((m) => el('tr', { class: sub ? 'usage-model' : null },
-    el('th', { scope: 'row', class: 'mono', text: m.model }), ...numberCells(m)));
+  const modelRows = (rows, max, sub) => rows.map((m) => el('tr', { class: sub ? 'usage-model' : null },
+    el('th', { scope: 'row', class: 'mono' }, el('div', { class: 'usage-name' }, modelMark(m.model), m.model), usageBar(m, max)), ...numberCells(m)));
+  const maxOf = (rows) => Math.max(0, ...rows.map(usageTotal));
 
   const byModel = section('model', t('web.usage.byModel'), 'web.usage.caption.model', [
     el('thead', {}, headRow(t('web.usage.col.model'))),
-    el('tbody', {}, modelRows(data.byModel)),
+    el('tbody', {}, modelRows(data.byModel, maxOf(data.byModel))),
     el('tfoot', {}, totalRow()),
   ]);
 
@@ -1056,17 +1083,19 @@ async function renderUsage() {
     if (row.task) return [el('span', { class: 'mono', text: row.task }), el('span', { class: 'muted', text: ` ${t('web.usage.taskMissing')}` })];
     return [t(row.shared.length ? 'web.usage.shared' : 'web.usage.noTask', { ids: row.shared.join(', ') })];
   };
+  const taskMax = maxOf(data.byTask);
   const byTask = section('task', t('web.usage.byTask'), 'web.usage.caption.task', [
     el('thead', {}, headRow(t('web.usage.col.task'))),
     ...data.byTask.map((row) => el('tbody', {},
-      el('tr', { class: 'usage-task' }, el('th', { scope: 'rowgroup' }, ...taskHeader(row)), ...numberCells(row)),
-      ...modelRows(row.models, true))),
+      el('tr', { class: 'usage-task' }, el('th', { scope: 'rowgroup' }, el('div', {}, ...taskHeader(row)), usageBar(row, taskMax)), ...numberCells(row)),
+      ...modelRows(row.models, taskMax, true))),
     el('tfoot', {}, totalRow()),
   ]);
 
+  const dayMax = maxOf(data.byDay);
   const byDay = section('day', t('web.usage.byDay'), 'web.usage.caption.day', [
     el('thead', {}, headRow(t('web.usage.col.day'))),
-    el('tbody', {}, data.byDay.map((d) => el('tr', {}, el('th', { scope: 'row', class: 'mono', text: d.day }), ...numberCells(d)))),
+    el('tbody', {}, data.byDay.map((d) => el('tr', {}, el('th', { scope: 'row', class: 'mono' }, el('div', { text: d.day }), usageBar(d, dayMax)), ...numberCells(d)))),
     el('tfoot', {}, totalRow()),
   ]);
 

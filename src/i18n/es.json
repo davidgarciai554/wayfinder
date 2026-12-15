@@ -257,6 +257,7 @@
   "web.usage.period.all": "Todo",
   "web.usage.announce": "Periodo: {period}. {total} tokens en total.",
   "web.usage.note": "Estimación a partir de lo que Claude Code guarda en sus transcripts; puede diferir de /usage. Solo cuenta lo registrado desde que se instaló una versión de Wayfinder que lo recoge. No incluye Codex ni otros agentes.",
+  "web.usage.legend": "Barras: total de la fila frente al mayor de la tabla, repartido en",
   "web.usage.empty": "Aún no hay consumo registrado en este periodo.",
   "web.usage.byModel": "Por modelo",
   "web.usage.byTask": "Por tarea",

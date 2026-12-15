@@ -92,6 +92,45 @@ for (const lang of ['es', 'en'] as const) {
       await expect(page.locator('#task-title')).toContainText('Tarea con consumo');
     });
 
+    test('colour is an extra: bars and marks are decorative, patterned and proportional, and the legend and figures stay in text', async ({ page }) => {
+      await open(page);
+      const model = page.getByRole('region', { name: text.byModel });
+      const rows = model.locator('tbody tr');
+      await expect(page.locator('.usage-legend')).toHaveCount(3);
+      await expect(page.locator('.usage-legend').first()).toBeVisible();
+      await expect(page.locator('.usage-legend').first()).toHaveAttribute('aria-hidden', 'true');
+      await expect(page.locator('.usage-legend').first().locator('.usage-legend-item')).toHaveText([text.cols[1], text.cols[2], text.cols[3], text.cols[4]]);
+      for (const decorative of await page.locator('.usage-bar, .usage-mark').all()) await expect(decorative).toHaveAttribute('aria-hidden', 'true');
+      // One bar and one mark per model row; the figure stays in the cell.
+      await expect(rows.locator('.usage-bar')).toHaveCount(3);
+      await expect(rows.locator('.usage-mark')).toHaveCount(3);
+      await expect(rows.nth(0).locator('td').last()).toHaveText(nf.format((1234 + 300 + 55) * 3171));
+      // Proportional: the biggest model fills the track; the smaller ones are shorter, in the order of their totals.
+      const widths = await rows.locator('.usage-bar-fill').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().width));
+      const track = await rows.first().locator('.usage-bar').evaluate((n) => n.getBoundingClientRect().width);
+      expect(widths[0]).toBeCloseTo(track, 0);
+      expect(widths[1]).toBeLessThan(widths[0]);
+      expect(widths[2]).toBeLessThan(widths[1]);
+      // Each segment has a pattern or a solid colour that differs from its neighbours, and the marks differ by colour and shape.
+      const styles = await page.locator('.usage-legend').first().locator('.usage-swatch').evaluateAll((nodes) => nodes.map((n) => {
+        const s = getComputedStyle(n);
+        return `${s.backgroundColor}|${s.backgroundImage}`;
+      }));
+      expect(new Set(styles).size).toBe(4);
+      expect(styles[0]).toMatch(/\|none$/);
+      for (const other of styles.slice(1)) expect(other).not.toMatch(/\|none$/);
+      const marks = await rows.locator('.usage-mark').evaluateAll((nodes) => nodes.map((n) => {
+        const s = getComputedStyle(n);
+        return `${s.backgroundColor}|${s.borderRadius}|${s.clipPath}`;
+      }));
+      expect(new Set(marks).size).toBe(3);
+      // Segments hold a share of the bar in the model's counters, and the task rows have a bar too.
+      expect(await rows.first().locator('.usage-seg').count()).toBeGreaterThan(0);
+      const taskRegion = page.getByRole('region', { name: text.byTask });
+      await expect(taskRegion.locator('.usage-bar')).toHaveCount(await taskRegion.locator('tbody tr').count());
+      await expect(page.getByRole('region', { name: text.byDay }).locator('tbody .usage-bar')).toHaveCount(4);
+    });
+
     test('the period changes the data, is announced, and is remembered per project', async ({ page }) => {
       await open(page);
       const period = page.getByRole('combobox', { name: text.period });
