@@ -602,3 +602,69 @@ test('a bare «apruebo» orders the one proposal reviewed in the last 15 minutes
   hook('prompt', { prompt: 'approve' }, env);
   assert.deepEqual(mentions().ids, [a], 'a reviewed task that is no longer proposed does not count');
 });
+
+/** Plan 2026-12-15, increment 1: one synthetic assistant message, shaped like Claude Code's transcript. */
+function transcript(home: string, tokens = 7): string {
+  const file = join(home, '..', 'session.jsonl');
+  const line = { type: 'assistant', message: { model: 'claude-opus-5-5', id: `m${tokens}`, content: [{ type: 'text', text: 'TRANSCRIPT-TEXT' }], usage: { input_tokens: tokens, output_tokens: 1 } }, requestId: `r${tokens}`, timestamp: new Date().toISOString() };
+  writeFileSync(file, `${existsSync(file) ? readFileSync(file, 'utf8') : ''}${JSON.stringify(line)}\n`);
+  return file;
+}
+const usageLines = (home: string) => {
+  const dir = join(home, 'projects', 'consumer', 'usage');
+  return existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.jsonl')).flatMap((n) => readFileSync(join(dir, n), 'utf8').trim().split('\n')).map((l) => JSON.parse(l)) : [];
+};
+
+test('stop records token usage without changing its answer, also with stop_hook_active', (t) => {
+  const { home, repo } = setup(t);
+  const env = { WAYFINDER_HOME: home, CLAUDE_PROJECT_DIR: repo, WAYFINDER_LANG: 'es' };
+  const id = createTask(home, 'consumer', { title: 'Trabajo' }, 'web').task.id;
+  setStatus(home, 'consumer', id, 'in-progress', 'mcp', { trivial: true, note: 'cambio mínimo' });
+  const day = new Date();
+  const tomorrow = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 12).getTime();
+  const stop = (input: Record<string, unknown>) => {
+    let out = '';
+    assert.equal(runHook('stop', { stdin: () => JSON.stringify(input), out: (s) => (out += s) }, env, () => tomorrow), 0);
+    return out;
+  };
+  const without = stop({ stop_hook_active: false });
+  assert.equal(JSON.parse(without).decision, 'block');
+  assert.equal(stop({ stop_hook_active: false, transcript_path: transcript(home, 7), session_id: 's1' }), without);
+  assert.deepEqual(usageLines(home).map((l) => [l.task, l.via, l.in, l.out]), [[id, 'single', 7, 1]]);
+  assert.equal(stop({ stop_hook_active: true, transcript_path: transcript(home, 9), session_id: 's1' }), '');
+  assert.deepEqual(usageLines(home).map((l) => l.in), [7, 9]);
+});
+
+test('session-end only records token usage; odd transcripts and unregistered folders exit 0 and write nothing', (t) => {
+  const { home, repo } = setup(t);
+  const env = { WAYFINDER_HOME: home, CLAUDE_PROJECT_DIR: repo };
+  const before = tree(home);
+  for (const transcript_path of [undefined, 'relative.jsonl', join(home, 'missing.jsonl'), join(home, 'FORMAT')]) {
+    const r = hook('session-end', { hook_event_name: 'SessionEnd', reason: 'exit', transcript_path, session_id: 's1' }, env);
+    assert.deepEqual([r.code, r.out], [0, '']);
+  }
+  const garbage = join(home, '..', 'garbage.jsonl');
+  writeFileSync(garbage, '\u0000\u0001 not json\n{"type":"assistant","message":"x"}\n');
+  assert.deepEqual([hook('stop', { transcript_path: garbage }, env).code, hook('session-end', { transcript_path: garbage }, env).out], [0, '']);
+  assert.ok(!existsSync(join(home, 'projects', 'consumer', 'usage')));
+  const other = join(home, '..', 'other');
+  mkdirSync(other);
+  const file = transcript(home, 5);
+  assert.equal(hook('session-end', { transcript_path: file }, { WAYFINDER_HOME: home, CLAUDE_PROJECT_DIR: other }).out, '');
+  const { '.state/usage-cursors.json': _cursors, ...rest } = tree(home);
+  assert.deepEqual(rest, before);
+  const r = hook('session-end', { hook_event_name: 'SessionEnd', reason: 'exit', transcript_path: file, session_id: 's1' }, env);
+  assert.deepEqual([r.code, r.out], [0, '']);
+  assert.deepEqual(usageLines(home).map((l) => [l.task, l.via, l.in]), [[null, 'none', 5]]);
+});
+
+test('the bundled hook command accepts session-end', (t) => {
+  const { home, repo } = setup(t);
+  const r = spawnSync(process.execPath, [bundle, 'hook', 'session-end'], {
+    input: JSON.stringify({ cwd: repo, transcript_path: transcript(home, 3), session_id: 's1' }),
+    encoding: 'utf8',
+    env: { ...process.env, WAYFINDER_HOME: home, CLAUDE_PROJECT_DIR: repo },
+  });
+  assert.deepEqual([r.status, r.stdout, r.stderr], [0, '', '']);
+  assert.deepEqual(usageLines(home).map((l) => l.in), [3]);
+});

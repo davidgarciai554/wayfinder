@@ -117,11 +117,12 @@ test('an MCP server started outside the repository (cwd /) resolves no project',
 });
 
 
-test('the Codex hooks call the global command for the same events as Claude, except the failed-tool reminder', () => {
+// Plan 2026-12-15: SessionEnd only collects Claude Code's token usage; increment 3 brings it to Codex and drops this exception.
+test('the Codex hooks call the global command for the same events as Claude, except the failed-tool reminder and SessionEnd', () => {
   const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../plugin/${p}`, import.meta.url)), 'utf8'));
   const claude = read('hooks/hooks.json').hooks;
   const codex = read('hooks/codex-hooks.json').hooks;
-  assert.deepEqual(Object.keys(codex).sort(), Object.keys(claude).filter((e) => e !== 'PostToolUseFailure').sort());
+  assert.deepEqual(Object.keys(codex).sort(), Object.keys(claude).filter((e) => e !== 'PostToolUseFailure' && e !== 'SessionEnd').sort());
   for (const [event, groups] of Object.entries(codex) as Array<[string, Array<{ hooks: Array<Record<string, string>> }>]>) {
     const arg = claude[event][0].hooks[0].args.at(-1);
     assert.deepEqual(groups[0]!.hooks[0], { type: 'command', command: `wayfinder hook ${arg}`, commandWindows: `wayfinder.cmd hook ${arg}` });

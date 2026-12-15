@@ -144,7 +144,7 @@ Sin el plugin o con Docker, mira cómo se quitan en sus secciones: «[Línea de 
 
 La carpeta de datos (`~/.wayfinder`, o la que pusieras en `home`) es un repositorio git sin remoto. Wayfinder nunca la sube a ningún sitio, así que la copia es cosa tuya. Contiene:
 
-- `projects\`: tus tareas, bitácoras, errores y capturas.
+- `projects\`: tus tareas, bitácoras, errores y capturas. El consumo de tokens (`projects\<proyecto>\usage\`) también está aquí, pero fuera de git: solo lo conserva la copia de la carpeta entera.
 - `config.json` y `FORMAT`: los ajustes y la versión del formato.
 - `.state\`: datos de poca duración que no van en git, como las órdenes del chat de los últimos 15 minutos y los repositorios en los que dijiste que no.
 
@@ -265,6 +265,15 @@ Escribe la orden con el ID, por ejemplo «aprueba WAY-4». Para varias a la vez,
 1. Claude revisa la propuesta antes de aprobarla.
 2. Si ve algo sospechoso (instrucciones ocultas, peticiones de secretos, comandos de red…), te explica el motivo y no la aprueba hasta que repitas la orden, por ejemplo «aprueba WAY-4 igualmente».
 3. Solo se aprueban por chat las propuestas creadas por Claude, y quedan marcadas como «Aprobada por chat».
+
+### Consumo de tokens
+
+Al terminar cada respuesta (hook Stop) y al cerrar la sesión (hook SessionEnd), Wayfinder anota cuántos tokens ha gastado Claude Code en un proyecto registrado: entrada, salida, caché leída y caché escrita, por modelo, día y tarea. Cuenta también los subagentes, con su propio modelo. De momento solo se guarda; la pestaña para verlo llegará en una versión posterior.
+
+- **De dónde sale:** del transcript que Claude Code escribe en tu PC y pasa a los hooks. Es una estimación: puede diferir de `/usage`. El formato del transcript no es un contrato público, así que con una versión nueva de Claude Code el consumo podría dejar de contarse, pero nunca rompe la sesión.
+- **A qué tarea va:** a la última tarea que Claude puso en curso o anotó con `wf_log` en esa sesión, si sigue en curso. Si no, a la única tarea en curso; con varias, a «compartido» entre ellas; sin ninguna, a «sin tarea».
+- **Qué se guarda:** solo números enteros, el nombre del modelo, el día y el ID de la tarea, en `projects\<proyecto>\usage\AAAA-MM.jsonl`, fuera de git. Nunca el texto de los mensajes, rutas ni IDs de sesión. Hasta dónde se ha leído cada transcript va en `.state\`.
+- **Límites:** se cuenta desde la versión que lo incluye; las sesiones anteriores no se importan. No cuenta Codex ni otros agentes. Si una sesión se corta sin SessionEnd, lo último se recoge cuando se reanuda. Con datos de un formato más nuevo no se anota nada.
 
 ## Web
 

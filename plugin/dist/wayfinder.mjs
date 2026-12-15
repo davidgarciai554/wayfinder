@@ -848,8 +848,8 @@ var require_Node = __commonJS({
         };
         const res = toJS.toJS(this, "", ctx);
         if (typeof onAnchor === "function")
-          for (const { count, res: res2 } of ctx.anchors.values())
-            onAnchor(res2, count);
+          for (const { count: count2, res: res2 } of ctx.anchors.values())
+            onAnchor(res2, count2);
         return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
       }
     };
@@ -957,13 +957,13 @@ var require_Alias = __commonJS({
         const anchor2 = anchors2 && source && anchors2.get(source);
         return anchor2 ? anchor2.count * anchor2.aliasCount : 0;
       } else if (identity.isCollection(node2)) {
-        let count = 0;
+        let count2 = 0;
         for (const item of node2.items) {
           const c = getAliasCount(doc, item, anchors2);
-          if (c > count)
-            count = c;
+          if (c > count2)
+            count2 = c;
         }
-        return count;
+        return count2;
       } else if (identity.isPair(node2)) {
         const kc = getAliasCount(doc, node2.key, anchors2);
         const vc = getAliasCount(doc, node2.value, anchors2);
@@ -3916,8 +3916,8 @@ var require_Document = __commonJS({
         };
         const res = toJS.toJS(this.contents, jsonArg ?? "", ctx);
         if (typeof onAnchor === "function")
-          for (const { count, res: res2 } of ctx.anchors.values())
-            onAnchor(res2, count);
+          for (const { count: count2, res: res2 } of ctx.anchors.values())
+            onAnchor(res2, count2);
         return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
       }
       /**
@@ -3994,12 +3994,12 @@ var require_errors = __commonJS({
         lineStr = prev + lineStr;
       }
       if (/[^ ]/.test(lineStr)) {
-        let count = 1;
+        let count2 = 1;
         const end = error62.linePos[1];
         if (end?.line === line && end.col > col) {
-          count = Math.max(1, Math.min(end.col - col, 80 - ci));
+          count2 = Math.max(1, Math.min(end.col - col, 80 - ci));
         }
-        const pointer = " ".repeat(ci) + "^".repeat(count);
+        const pointer = " ".repeat(ci) + "^".repeat(count2);
         error62.message += `:
 
 ${lineStr}
@@ -4018,7 +4018,7 @@ ${pointer}
 var require_resolve_props = __commonJS({
   "node_modules/yaml/dist/compose/resolve-props.js"(exports) {
     "use strict";
-    function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
+    function resolveProps(tokens2, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
       let spaceBefore = false;
       let atNewline = startOnNewline;
       let hasSpace = startOnNewline;
@@ -4033,7 +4033,7 @@ var require_resolve_props = __commonJS({
       let comma = null;
       let found = null;
       let start = null;
-      for (const token of tokens) {
+      for (const token of tokens2) {
         if (reqSpace) {
           if (token.type !== "space" && token.type !== "newline" && token.type !== "comma")
             onError(token.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space");
@@ -4124,7 +4124,7 @@ var require_resolve_props = __commonJS({
             hasSpace = false;
         }
       }
-      const last = tokens[tokens.length - 1];
+      const last = tokens2[tokens2.length - 1];
       const end = last ? last.offset + last.source.length : offset;
       if (reqSpace && next && next.type !== "space" && next.type !== "newline" && next.type !== "comma" && (next.type !== "scalar" || next.source !== "")) {
         onError(next.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space");
@@ -5464,8 +5464,8 @@ ${cb}` : comment;
        * @param forceDoc - If the stream contains no document, still emit a final document including any comments and directives that would be applied to a subsequent document.
        * @param endOffset - Should be set if `forceDoc` is also set, to set the document range end and to indicate errors correctly.
        */
-      *compose(tokens, forceDoc = false, endOffset = -1) {
-        for (const token of tokens)
+      *compose(tokens2, forceDoc = false, endOffset = -1) {
+        for (const token of tokens2)
           yield* this.next(token);
         yield* this.end(forceDoc, endOffset);
       }
@@ -9559,10 +9559,10 @@ function decodeTrieDict(input2, resultLength, atomCount, dict1AtomCount, ngramCo
   single.fill(-1, dictSize + dict2AtomCount, slotCount);
   const start = new Int32Array(slotCount);
   const length = new Int32Array(slotCount);
-  function decodeDelta(count, off) {
+  function decodeDelta(count2, off) {
     let previous = 0;
     let slot = off;
-    const end = off + count;
+    const end = off + count2;
     while (slot < end) {
       const code2 = BASE91_INVERSE[input2.charCodeAt(pos++)];
       if (code2 < 89) {
@@ -9585,8 +9585,8 @@ function decodeTrieDict(input2, resultLength, atomCount, dict1AtomCount, ngramCo
   const references = new Int32Array(ngramCount * 2);
   let poolSize = 0;
   let ngramIndex = 0;
-  function readNgramReferences(count, startSlot) {
-    for (let index = 0; index < count; index++) {
+  function readNgramReferences(count2, startSlot) {
+    for (let index = 0; index < count2; index++) {
       const slot = startSlot + index;
       const a = readSlotCode();
       const b = readSlotCode();
@@ -11145,17 +11145,17 @@ var Ruler = class {
   }
 };
 var default_rules = {};
-default_rules.code_inline = function(tokens, idx, options, env, slf) {
-  const token = tokens[idx];
+default_rules.code_inline = function(tokens2, idx, options, env, slf) {
+  const token = tokens2[idx];
   return `<code${slf.renderAttrs(token)}>${escapeHtml(token.content)}</code>`;
 };
-default_rules.code_block = function(tokens, idx, options, env, slf) {
-  const token = tokens[idx];
-  return `<pre${slf.renderAttrs(token)}><code>${escapeHtml(tokens[idx].content)}</code></pre>
+default_rules.code_block = function(tokens2, idx, options, env, slf) {
+  const token = tokens2[idx];
+  return `<pre${slf.renderAttrs(token)}><code>${escapeHtml(tokens2[idx].content)}</code></pre>
 `;
 };
-default_rules.fence = function(tokens, idx, options, env, slf) {
-  const token = tokens[idx];
+default_rules.fence = function(tokens2, idx, options, env, slf) {
+  const token = tokens2[idx];
   const info = token.info ? unescapeAll(token.info).trim() : "";
   let langName = "";
   let langAttrs = "";
@@ -11183,25 +11183,25 @@ default_rules.fence = function(tokens, idx, options, env, slf) {
   return `<pre><code${slf.renderAttrs(token)}>${highlighted}</code></pre>
 `;
 };
-default_rules.image = function(tokens, idx, options, env, slf) {
-  const token = tokens[idx];
+default_rules.image = function(tokens2, idx, options, env, slf) {
+  const token = tokens2[idx];
   token.attrs[token.attrIndex("alt")][1] = slf.renderInlineAsText(token.children, options, env);
-  return slf.renderToken(tokens, idx, options);
+  return slf.renderToken(tokens2, idx, options);
 };
-default_rules.hardbreak = function(tokens, idx, options) {
+default_rules.hardbreak = function(tokens2, idx, options) {
   return options.xhtmlOut ? "<br />\n" : "<br>\n";
 };
-default_rules.softbreak = function(tokens, idx, options) {
+default_rules.softbreak = function(tokens2, idx, options) {
   return options.breaks ? options.xhtmlOut ? "<br />\n" : "<br>\n" : "\n";
 };
-default_rules.text = function(tokens, idx) {
-  return escapeHtml(tokens[idx].content);
+default_rules.text = function(tokens2, idx) {
+  return escapeHtml(tokens2[idx].content);
 };
-default_rules.html_block = function(tokens, idx) {
-  return tokens[idx].content;
+default_rules.html_block = function(tokens2, idx) {
+  return tokens2[idx].content;
 };
-default_rules.html_inline = function(tokens, idx) {
-  return tokens[idx].content;
+default_rules.html_inline = function(tokens2, idx) {
+  return tokens2[idx].content;
 };
 var Renderer = class {
   constructor() {
@@ -11250,13 +11250,13 @@ var Renderer = class {
   * Default token renderer. Can be overriden by custom function
   * in {@link Renderer.rules}.
   */
-  renderToken(tokens, idx, options) {
-    const token = tokens[idx];
+  renderToken(tokens2, idx, options) {
+    const token = tokens2[idx];
     let result = "";
     if (token.hidden) return "";
     let prev = idx - 1;
-    while (prev >= 0 && tokens[prev].hidden && tokens[prev].nesting === 0) prev--;
-    if (token.block && token.nesting !== -1 && prev >= 0 && tokens[prev].hidden && tokens[prev].nesting === -1) result += "\n";
+    while (prev >= 0 && tokens2[prev].hidden && tokens2[prev].nesting === 0) prev--;
+    if (token.block && token.nesting !== -1 && prev >= 0 && tokens2[prev].hidden && tokens2[prev].nesting === -1) result += "\n";
     result += (token.nesting === -1 ? "</" : "<") + token.tag;
     result += this.renderAttrs(token);
     if (token.nesting === 0 && options.xhtmlOut) result += " /";
@@ -11265,9 +11265,9 @@ var Renderer = class {
       needLf = true;
       if (token.nesting === 1) {
         let next = idx + 1;
-        while (next < tokens.length && tokens[next].hidden && tokens[next].nesting === 0) next++;
-        if (next < tokens.length) {
-          const nextToken = tokens[next];
+        while (next < tokens2.length && tokens2[next].hidden && tokens2[next].nesting === 0) next++;
+        if (next < tokens2.length) {
+          const nextToken = tokens2[next];
           if (nextToken.type === "inline" || nextToken.hidden) needLf = false;
           else if (nextToken.nesting === -1 && nextToken.tag === token.tag) needLf = false;
         }
@@ -11279,13 +11279,13 @@ var Renderer = class {
   /**
   * The same as {@link Renderer.render}, but for single token of `inline` type.
   */
-  renderInline(tokens, options, env) {
+  renderInline(tokens2, options, env) {
     let result = "";
     const rules = this.rules;
-    for (let i = 0, len = tokens.length; i < len; i++) {
-      const type = tokens[i].type;
-      if (typeof rules[type] !== "undefined") result += rules[type](tokens, i, options, env, this);
-      else result += this.renderToken(tokens, i, options);
+    for (let i = 0, len = tokens2.length; i < len; i++) {
+      const type = tokens2[i].type;
+      if (typeof rules[type] !== "undefined") result += rules[type](tokens2, i, options, env, this);
+      else result += this.renderToken(tokens2, i, options);
     }
     return result;
   }
@@ -11294,19 +11294,19 @@ var Renderer = class {
   * Don't try to use it! Spec requires to show `alt` content with stripped markup,
   * instead of simple escaping.
   */
-  renderInlineAsText(tokens, options, env) {
+  renderInlineAsText(tokens2, options, env) {
     let result = "";
-    for (let i = 0, len = tokens.length; i < len; i++) switch (tokens[i].type) {
+    for (let i = 0, len = tokens2.length; i < len; i++) switch (tokens2[i].type) {
       case "text":
       case "code_inline":
-        result += tokens[i].content;
+        result += tokens2[i].content;
         break;
       case "image":
-        result += this.renderInlineAsText(tokens[i].children, options, env);
+        result += this.renderInlineAsText(tokens2[i].children, options, env);
         break;
       case "html_inline":
       case "html_block":
-        result += tokens[i].content;
+        result += tokens2[i].content;
         break;
       case "softbreak":
       case "hardbreak":
@@ -11318,14 +11318,14 @@ var Renderer = class {
   * Takes token stream and generates HTML. Probably, you will never need to call
   * this method directly.
   */
-  render(tokens, options, env) {
+  render(tokens2, options, env) {
     let result = "";
     const rules = this.rules;
-    for (let i = 0, len = tokens.length; i < len; i++) {
-      const type = tokens[i].type;
-      if (type === "inline") result += this.renderInline(tokens[i].children, options, env);
-      else if (typeof rules[type] !== "undefined") result += rules[type](tokens, i, options, env, this);
-      else result += this.renderToken(tokens, i, options);
+    for (let i = 0, len = tokens2.length; i < len; i++) {
+      const type = tokens2[i].type;
+      if (type === "inline") result += this.renderInline(tokens2[i].children, options, env);
+      else if (typeof rules[type] !== "undefined") result += rules[type](tokens2, i, options, env, this);
+      else result += this.renderToken(tokens2, i, options);
     }
     return result;
   }
@@ -11359,19 +11359,19 @@ function block(state) {
   } else state.md.block.parse(state.src, state.md, state.env, state.tokens);
 }
 function strip_references(state) {
-  const tokens = state.tokens;
+  const tokens2 = state.tokens;
   let last = 0;
-  for (let curr = 0; curr < tokens.length; curr++) {
-    if (tokens[curr].type === "reference_definition") continue;
-    if (curr !== last) tokens[last] = tokens[curr];
+  for (let curr = 0; curr < tokens2.length; curr++) {
+    if (tokens2[curr].type === "reference_definition") continue;
+    if (curr !== last) tokens2[last] = tokens2[curr];
     last++;
   }
-  if (tokens.length !== last) tokens.length = last;
+  if (tokens2.length !== last) tokens2.length = last;
 }
 function inline(state) {
-  const tokens = state.tokens;
-  for (let i = 0, l = tokens.length; i < l; i++) {
-    const tok = tokens[i];
+  const tokens2 = state.tokens;
+  for (let i = 0, l = tokens2.length; i < l; i++) {
+    const tok = tokens2[i];
     if (tok.type === "inline") state.md.inline.parse(tok.content, state.md, state.env, tok.children);
   }
 }
@@ -11386,14 +11386,14 @@ function linkify$1(state) {
   if (!state.md.options.linkify) return;
   for (let j = 0, l = blockTokens.length; j < l; j++) {
     if (blockTokens[j].type !== "inline" || !state.md.linkify.test(blockTokens[j].content)) continue;
-    const tokens = blockTokens[j].children;
+    const tokens2 = blockTokens[j].children;
     const replacements = [];
     let htmlLinkLevel = 0;
-    for (let i = tokens.length - 1; i >= 0; i--) {
-      const currentToken = tokens[i];
+    for (let i = tokens2.length - 1; i >= 0; i--) {
+      const currentToken = tokens2[i];
       if (currentToken.type === "link_close") {
         i--;
-        while (tokens[i].level !== currentToken.level && tokens[i].type !== "link_open") i--;
+        while (tokens2[i].level !== currentToken.level && tokens2[i].type !== "link_open") i--;
         continue;
       }
       if (currentToken.type === "html_inline") {
@@ -11407,7 +11407,7 @@ function linkify$1(state) {
         const nodes = [];
         let level = currentToken.level;
         let lastPos = 0;
-        if (links.length > 0 && links[0].index === 0 && i > 0 && tokens[i - 1].type === "text_special") links = links.slice(1);
+        if (links.length > 0 && links[0].index === 0 && i > 0 && tokens2[i - 1].type === "text_special") links = links.slice(1);
         for (let ln = 0; ln < links.length; ln++) {
           const url2 = links[ln].url;
           const fullUrl = state.md.normalizeLink(url2);
@@ -11453,18 +11453,18 @@ function linkify$1(state) {
       }
     }
     if (replacements.length > 0) {
-      let newTokensLength = tokens.length;
+      let newTokensLength = tokens2.length;
       for (const replacement of replacements) newTokensLength += replacement.nodes.length - 1;
       const newTokens = new Array(newTokensLength);
       let replacementIndex = 0;
       let newTokenIndex = 0;
       replacements.reverse();
-      for (let i = 0; i < tokens.length; i++) {
+      for (let i = 0; i < tokens2.length; i++) {
         const replacement = replacements[replacementIndex];
         if ((replacement === null || replacement === void 0 ? void 0 : replacement.index) === i) {
           for (const node2 of replacement.nodes) newTokens[newTokenIndex++] = node2;
           replacementIndex++;
-        } else newTokens[newTokenIndex++] = tokens[i];
+        } else newTokens[newTokenIndex++] = tokens2[i];
       }
       blockTokens[j].children = newTokens;
     }
@@ -11539,7 +11539,7 @@ function applyReplacements(str, replacements) {
   }
   return result + str.slice(lastPos);
 }
-function process_inlines(tokens, state) {
+function process_inlines(tokens2, state) {
   let j;
   const stack = [];
   const heads = {
@@ -11547,9 +11547,9 @@ function process_inlines(tokens, state) {
     double: -1
   };
   const replacements = {};
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i];
-    const thisLevel = tokens[i].level;
+  for (let i = 0; i < tokens2.length; i++) {
+    const token = tokens2[i];
+    const thisLevel = tokens2[i].level;
     for (j = stack.length - 1; j >= 0; j--) if (stack[j].level <= thisLevel) break;
     truncateStack(stack, heads, j + 1);
     if (token.type !== "text") continue;
@@ -11567,17 +11567,17 @@ function process_inlines(tokens, state) {
       let lastChar = 32;
       if (t2.index - 1 >= 0) lastChar = text2.charCodeAt(t2.index - 1);
       else for (j = i - 1; j >= 0; j--) {
-        if (tokens[j].type === "softbreak" || tokens[j].type === "hardbreak") break;
-        if (!tokens[j].content) continue;
-        lastChar = tokens[j].content.charCodeAt(tokens[j].content.length - 1);
+        if (tokens2[j].type === "softbreak" || tokens2[j].type === "hardbreak") break;
+        if (!tokens2[j].content) continue;
+        lastChar = tokens2[j].content.charCodeAt(tokens2[j].content.length - 1);
         break;
       }
       let nextChar = 32;
       if (pos < max) nextChar = text2.charCodeAt(pos);
-      else for (j = i + 1; j < tokens.length; j++) {
-        if (tokens[j].type === "softbreak" || tokens[j].type === "hardbreak") break;
-        if (!tokens[j].content) continue;
-        nextChar = tokens[j].content.charCodeAt(0);
+      else for (j = i + 1; j < tokens2.length; j++) {
+        if (tokens2[j].type === "softbreak" || tokens2[j].type === "hardbreak") break;
+        if (!tokens2[j].content) continue;
+        nextChar = tokens2[j].content.charCodeAt(0);
         break;
       }
       const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctCharCode(lastChar);
@@ -11638,7 +11638,7 @@ function process_inlines(tokens, state) {
   }
   Object.keys(replacements).forEach(function(tokenIdx) {
     const idx = Number(tokenIdx);
-    tokens[idx].content = applyReplacements(tokens[idx].content, replacements[tokenIdx]);
+    tokens2[idx].content = applyReplacements(tokens2[idx].content, replacements[tokenIdx]);
   });
 }
 function smartquotes(state) {
@@ -11648,16 +11648,16 @@ function smartquotes(state) {
     process_inlines(state.tokens[blkIdx].children, state);
   }
 }
-function join_alt(tokens) {
+function join_alt(tokens2) {
   let curr, last;
-  const max = tokens.length;
-  for (curr = 0; curr < max; curr++) if (tokens[curr].type === "text_special") tokens[curr].type = "text";
-  for (curr = last = 0; curr < max; curr++) if (tokens[curr].type === "text" && curr + 1 < max && tokens[curr + 1].type === "text") tokens[curr + 1].content = tokens[curr].content + tokens[curr + 1].content;
+  const max = tokens2.length;
+  for (curr = 0; curr < max; curr++) if (tokens2[curr].type === "text_special") tokens2[curr].type = "text";
+  for (curr = last = 0; curr < max; curr++) if (tokens2[curr].type === "text" && curr + 1 < max && tokens2[curr + 1].type === "text") tokens2[curr + 1].content = tokens2[curr].content + tokens2[curr + 1].content;
   else {
-    if (curr !== last) tokens[last] = tokens[curr];
+    if (curr !== last) tokens2[last] = tokens2[curr];
     last++;
   }
-  if (curr !== last) tokens.length = last;
+  if (curr !== last) tokens2.length = last;
 }
 function text_join(state) {
   let curr, last;
@@ -11665,18 +11665,18 @@ function text_join(state) {
   const l = blockTokens.length;
   for (let j = 0; j < l; j++) {
     if (blockTokens[j].type !== "inline") continue;
-    const tokens = blockTokens[j].children;
-    const max = tokens.length;
+    const tokens2 = blockTokens[j].children;
+    const max = tokens2.length;
     for (curr = 0; curr < max; curr++) {
-      if (tokens[curr].type === "text_special") tokens[curr].type = "text";
-      if (tokens[curr].children) join_alt(tokens[curr].children);
+      if (tokens2[curr].type === "text_special") tokens2[curr].type = "text";
+      if (tokens2[curr].children) join_alt(tokens2[curr].children);
     }
-    for (curr = last = 0; curr < max; curr++) if (tokens[curr].type === "text" && curr + 1 < max && tokens[curr + 1].type === "text") tokens[curr + 1].content = tokens[curr].content + tokens[curr + 1].content;
+    for (curr = last = 0; curr < max; curr++) if (tokens2[curr].type === "text" && curr + 1 < max && tokens2[curr + 1].type === "text") tokens2[curr + 1].content = tokens2[curr].content + tokens2[curr + 1].content;
     else {
-      if (curr !== last) tokens[last] = tokens[curr];
+      if (curr !== last) tokens2[last] = tokens2[curr];
       last++;
     }
-    if (curr !== last) tokens.length = last;
+    if (curr !== last) tokens2.length = last;
   }
 }
 var _rules$2 = [
@@ -11711,7 +11711,7 @@ var ParserCore = class {
   }
 };
 var StateBlock = class {
-  constructor(src, md, env, tokens) {
+  constructor(src, md, env, tokens2) {
     _defineProperty(this, "bMarks", []);
     _defineProperty(this, "eMarks", []);
     _defineProperty(this, "tShift", []);
@@ -11728,7 +11728,7 @@ var StateBlock = class {
     this.src = src;
     this.md = md;
     this.env = env;
-    this.tokens = tokens;
+    this.tokens = tokens2;
     const s = this.src;
     for (let start = 0, pos = 0, indent = 0, offset = 0, len = s.length, indent_found = false; pos < len; pos++) {
       const ch = s.charCodeAt(pos);
@@ -12878,7 +12878,7 @@ var StateInline = class {
     }
     let pos = start;
     while (pos < max && this.src.charCodeAt(pos) === marker) pos++;
-    const count = pos - start;
+    const count2 = pos - start;
     let nextChar = pos < max ? this.src.charCodeAt(pos) : 32;
     if ((nextChar & 64512) === 55296) {
       const lowSurr = this.src.charCodeAt(pos + 1);
@@ -12893,7 +12893,7 @@ var StateInline = class {
     return {
       can_open: left_flanking && (canSplitWord || !right_flanking || isLastPunctChar),
       can_close: right_flanking && (canSplitWord || !left_flanking || isNextPunctChar),
-      length: count
+      length: count2
     };
   }
 };
@@ -13391,12 +13391,12 @@ function image(state, silent) {
   }
   if (!silent) {
     content = state.src.slice(labelStart, labelEnd);
-    const tokens = [];
-    state.md.inline.parse(content, state.md, state.env, tokens);
+    const tokens2 = [];
+    state.md.inline.parse(content, state.md, state.env, tokens2);
     const token = state.push("image", "img", 0);
     const attrs = [["src", href], ["alt", ""]];
     token.attrs = attrs;
-    token.children = tokens;
+    token.children = tokens2;
     token.content = content;
     if (title) attrs.push(["title", title]);
     if (label) {
@@ -13620,19 +13620,19 @@ function link_pairs(state) {
 function fragments_join(state) {
   let curr, last;
   let level = 0;
-  const tokens = state.tokens;
+  const tokens2 = state.tokens;
   const max = state.tokens.length;
   for (curr = last = 0; curr < max; curr++) {
-    if (tokens[curr].nesting < 0) level--;
-    tokens[curr].level = level;
-    if (tokens[curr].nesting > 0) level++;
-    if (tokens[curr].type === "text" && curr + 1 < max && tokens[curr + 1].type === "text") tokens[curr + 1].content = tokens[curr].content + tokens[curr + 1].content;
+    if (tokens2[curr].nesting < 0) level--;
+    tokens2[curr].level = level;
+    if (tokens2[curr].nesting > 0) level++;
+    if (tokens2[curr].type === "text" && curr + 1 < max && tokens2[curr + 1].type === "text") tokens2[curr + 1].content = tokens2[curr].content + tokens2[curr + 1].content;
     else {
-      if (curr !== last) tokens[last] = tokens[curr];
+      if (curr !== last) tokens2[last] = tokens2[curr];
       last++;
     }
   }
-  if (curr !== last) tokens.length = last;
+  if (curr !== last) tokens2.length = last;
 }
 var _rules = [
   ["text", text],
@@ -14173,8 +14173,8 @@ function createRenderer(assetBase) {
   const md = new MarkdownItCallable({ html: false, linkify: false, typographer: false });
   md.validateLink = (url2) => SAFE_LINK.test(url2.trim());
   const defaultImage = md.renderer.rules.image;
-  md.renderer.rules.image = (tokens, idx, options, env, self) => {
-    const token = tokens[idx];
+  md.renderer.rules.image = (tokens2, idx, options, env, self) => {
+    const token = tokens2[idx];
     const src = String(token.attrGet("src") ?? "");
     const name = /^(?:\.\.\/)?assets\/([\w.-]+\.(?:png|jpe?g|gif|webp))$/i.exec(src)?.[1];
     if (!name) {
@@ -14182,16 +14182,16 @@ function createRenderer(assetBase) {
     }
     token.attrSet("src", `${assetBase}/${encodeURIComponent(name)}`);
     token.attrSet("loading", "lazy");
-    return defaultImage(tokens, idx, options, env, self);
+    return defaultImage(tokens2, idx, options, env, self);
   };
-  const defaultLinkOpen = md.renderer.rules.link_open ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
-  md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
-    const href = String(tokens[idx].attrGet("href") ?? "");
+  const defaultLinkOpen = md.renderer.rules.link_open ?? ((tokens2, idx, options, _env, self) => self.renderToken(tokens2, idx, options));
+  md.renderer.rules.link_open = (tokens2, idx, options, env, self) => {
+    const href = String(tokens2[idx].attrGet("href") ?? "");
     if (/^https?:/i.test(href)) {
-      tokens[idx].attrSet("rel", "noopener noreferrer");
-      tokens[idx].attrSet("target", "_blank");
+      tokens2[idx].attrSet("rel", "noopener noreferrer");
+      tokens2[idx].attrSet("target", "_blank");
     }
-    return defaultLinkOpen(tokens, idx, options, env, self);
+    return defaultLinkOpen(tokens2, idx, options, env, self);
   };
   md.core.ruler.push("shift_headings", (state) => {
     const headings = state.tokens.filter((token) => token.type === "heading_open" || token.type === "heading_close");
@@ -15828,11 +15828,11 @@ data: ${Date.now()}
 }
 function portAnswers(port, address = "127.0.0.1") {
   if (port === 0) return Promise.resolve(false);
-  return new Promise((resolve5) => {
+  return new Promise((resolve6) => {
     const socket = connect({ host: address, port });
     const done = (busy) => {
       socket.destroy();
-      resolve5(busy);
+      resolve6(busy);
     };
     socket.setTimeout(1e3, () => done(false));
     socket.once("connect", () => done(true));
@@ -17127,14 +17127,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count = units;
+  let count2 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count--;
+      count2--;
       i++;
     }
   }
-  return count;
+  return count2;
 }
 function getLengthableOrigin(input2) {
   if (Array.isArray(input2))
@@ -19462,7 +19462,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject2 = isObject;
+  const isObject3 = isObject;
   const catchall = def.catchall;
   let value;
   const memo3 = globalConfig.memoizer;
@@ -19470,7 +19470,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -19606,7 +19606,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject2 = isObject;
+  const isObject3 = isObject;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -19615,7 +19615,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -20967,7 +20967,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve5) {
+function isRecursive(inst, stack, resolve6) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -20977,7 +20977,7 @@ function isRecursive(inst, stack, resolve5) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve5);
+      const answer = isRecursive(child, stack, resolve6);
       if (answer > result)
         result = answer;
     }
@@ -20988,7 +20988,7 @@ function isRecursive(inst, stack, resolve5) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve5) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve6) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -21052,7 +21052,7 @@ function isRecursive(inst, stack, resolve5) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve5 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve6 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -21517,8 +21517,8 @@ function az_default() {
 }
 
 // node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getBelarusianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -24165,8 +24165,8 @@ function hu_default() {
 }
 
 // node_modules/zod/v4/locales/hy.js
-function getArmenianPlural(count, one, many) {
-  return Math.abs(count) === 1 ? one : many;
+function getArmenianPlural(count2, one, many) {
+  return Math.abs(count2) === 1 ? one : many;
 }
 function withDefiniteArticle(word) {
   if (!word)
@@ -26904,8 +26904,8 @@ function ro_default() {
 }
 
 // node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getRussianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -39924,14 +39924,14 @@ function inputRequiredRoundsExceededMessage(method, maxRounds) {
   return `Multi-round-trip request '${method}' still required input after ${maxRounds} rounds (inputRequired.maxRounds)`;
 }
 function sleep(ms, signal) {
-  return new Promise((resolve5, reject) => {
+  return new Promise((resolve6, reject) => {
     if (signal?.aborted) {
       reject(signal.reason instanceof SdkError ? signal.reason : new SdkError(SdkErrorCode.RequestTimeout, String(signal.reason)));
       return;
     }
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);
-      resolve5();
+      resolve6();
     }, ms);
     const onAbort = () => {
       clearTimeout(timer);
@@ -40727,7 +40727,7 @@ var Protocol = class {
     const flowStartedAt = Date.now();
     let onAbort;
     let cleanupMessageId;
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve6, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -40796,7 +40796,7 @@ var Protocol = class {
         }
         if (decoded.kind === "invalid") return reject(decoded.error);
         if (decoded.kind === "input_required") {
-          if (options?.allowInputRequired === true) return resolve5(manualInputRequiredValue(decoded));
+          if (options?.allowInputRequired === true) return resolve6(manualInputRequiredValue(decoded));
           const flow = {
             codec: codec2,
             request,
@@ -40808,11 +40808,11 @@ var Protocol = class {
               params
             }, resultSchema, legOptions)
           };
-          return resolve5(this._resolveNonCompleteResult(decoded, flow));
+          return resolve6(this._resolveNonCompleteResult(decoded, flow));
         }
         const result = decoded.result;
         validateStandardSchema(resultSchema, result).then((parseResult) => {
-          if (parseResult.success) resolve5(parseResult.data);
+          if (parseResult.success) resolve6(parseResult.data);
           else reject(new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`));
         }, reject);
       });
@@ -43093,15 +43093,15 @@ var require_resolve = /* @__PURE__ */ __commonJSMin(((exports) => {
     return false;
   }
   function countKeys(schema) {
-    let count = 0;
+    let count2 = 0;
     for (const key in schema) {
       if (key === "$ref") return Infinity;
-      count++;
+      count2++;
       if (SIMPLE_INLINED.has(key)) continue;
-      if (typeof schema[key] == "object") (0, util_1.eachItem)(schema[key], (sch) => count += countKeys(sch));
-      if (count === Infinity) return Infinity;
+      if (typeof schema[key] == "object") (0, util_1.eachItem)(schema[key], (sch) => count2 += countKeys(sch));
+      if (count2 === Infinity) return Infinity;
     }
-    return count;
+    return count2;
   }
   function getFullPath(resolver, id = "", normalize2) {
     if (normalize2 !== false) id = normalizeId(id);
@@ -43728,7 +43728,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
     ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
     const schOrFunc = root.refs[ref];
     if (schOrFunc) return schOrFunc;
-    let _sch = resolve5.call(this, root, ref);
+    let _sch = resolve6.call(this, root, ref);
     if (_sch === void 0) {
       const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
       const { schemaId } = this.opts;
@@ -43754,7 +43754,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
   function sameSchemaEnv(s1, s2) {
     return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
   }
-  function resolve5(root, ref) {
+  function resolve6(root, ref) {
     let sch;
     while (typeof (sch = this.refs[ref]) == "string") ref = sch;
     return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
@@ -44204,7 +44204,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     else if (typeof uri === "object") uri = parse4(serialize(uri, options), options);
     return uri;
   }
-  function resolve5(baseURI, relativeURI, options) {
+  function resolve6(baseURI, relativeURI, options) {
     const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
     const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
     schemelessOptions.skipEscape = true;
@@ -44378,7 +44378,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   const fastUri = {
     SCHEMES,
     normalize: normalize2,
-    resolve: resolve5,
+    resolve: resolve6,
     resolveComponent,
     equal,
     serialize,
@@ -45701,8 +45701,8 @@ var require_contains = /* @__PURE__ */ __commonJSMin(((exports) => {
       cxt.result(valid, () => cxt.reset());
       function validateItemsWithCount() {
         const schValid = gen.name("_valid");
-        const count = gen.let("count", 0);
-        validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
+        const count2 = gen.let("count", 0);
+        validateItems(schValid, () => gen.if(schValid, () => checkLimits(count2)));
       }
       function validateItems(_valid, block2) {
         gen.forRange("i", 0, len, (i) => {
@@ -45715,13 +45715,13 @@ var require_contains = /* @__PURE__ */ __commonJSMin(((exports) => {
           block2();
         });
       }
-      function checkLimits(count) {
-        gen.code((0, codegen_1._)`${count}++`);
-        if (max === void 0) gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true).break());
+      function checkLimits(count2) {
+        gen.code((0, codegen_1._)`${count2}++`);
+        if (max === void 0) gen.if((0, codegen_1._)`${count2} >= ${min}`, () => gen.assign(valid, true).break());
         else {
-          gen.if((0, codegen_1._)`${count} > ${max}`, () => gen.assign(valid, false).break());
+          gen.if((0, codegen_1._)`${count2} > ${max}`, () => gen.assign(valid, false).break());
           if (min === 1) gen.assign(valid, true);
-          else gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true));
+          else gen.if((0, codegen_1._)`${count2} >= ${min}`, () => gen.assign(valid, true));
         }
       }
     }
@@ -48934,23 +48934,23 @@ function discoverAdvertisedCapabilities(capabilities) {
   return { ...capabilities };
 }
 function toolInputElementCount(value, max) {
-  let count = 0;
+  let count2 = 0;
   const stack = [value];
   while (stack.length > 0) {
     const node2 = stack.pop();
     if (node2 === null || typeof node2 !== "object") continue;
     if (Array.isArray(node2)) for (const child of node2) {
-      if (++count > max) return count;
+      if (++count2 > max) return count2;
       if (child !== null && typeof child === "object") stack.push(child);
     }
     else for (const key in node2) {
       if (!Object.prototype.hasOwnProperty.call(node2, key)) continue;
-      if (++count > max) return count;
+      if (++count2 > max) return count2;
       const child = node2[key];
       if (child !== null && typeof child === "object") stack.push(child);
     }
   }
-  return count;
+  return count2;
 }
 function resolveMaxToolInputElements(value) {
   if (value === void 0 || value === Infinity) return void 0;
@@ -49653,7 +49653,7 @@ var StdioServerTransport = class {
   }
   send(message) {
     if (this._closed) return Promise.reject(/* @__PURE__ */ new Error("StdioServerTransport is closed"));
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve6, reject) => {
       const json2 = serializeMessage(message);
       let settled = false;
       const onError = (error62) => {
@@ -49668,14 +49668,14 @@ var StdioServerTransport = class {
         settled = true;
         this._stdout.off("error", onError);
         this._stdout.off("drain", onDrain);
-        resolve5();
+        resolve6();
       };
       this._stdout.once("error", onError);
       if (this._stdout.write(json2)) {
         if (settled) return;
         settled = true;
         this._stdout.off("error", onError);
-        resolve5();
+        resolve6();
       } else if (!settled) this._stdout.once("drain", onDrain);
     });
   }
@@ -50061,9 +50061,220 @@ ${task.body}`;
 }
 
 // src/hook.ts
-import { readFileSync as readFileSync13 } from "node:fs";
-import { join as join14, resolve as resolve4 } from "node:path";
-var HOOK_EVENTS = ["session-start", "prompt", "pre-tool", "post-tool-failure", "stop"];
+import { readFileSync as readFileSync14 } from "node:fs";
+import { join as join15, resolve as resolve5 } from "node:path";
+
+// src/store/usage.ts
+import { appendFileSync, closeSync as closeSync3, existsSync as existsSync10, lstatSync as lstatSync4, mkdirSync as mkdirSync4, openSync as openSync3, readdirSync as readdirSync7, readFileSync as readFileSync13, readSync as readSync3, writeFileSync as writeFileSync2 } from "node:fs";
+import { dirname as dirname5, isAbsolute as isAbsolute4, join as join14, resolve as resolve4 } from "node:path";
+var CURSORS = "usage-cursors.json";
+var MAX_READ_BYTES = 16 * 1024 * 1024;
+var KEPT_KEYS = 50;
+var CURSOR_TTL_MS = 45 * 24 * 60 * 60 * 1e3;
+var SUBAGENT_DEPTH = 3;
+var SESSION_RE = /^[A-Za-z0-9_-]{1,128}$/;
+var MODEL_RE = /^[A-Za-z0-9._:\[\]/-]{1,80}$/;
+var WAYFINDER_TOOL = /^mcp__.+__(wf_set_status|wf_log)$/;
+var count = (v) => Number.isSafeInteger(v) && v >= 0 ? v : 0;
+var MAX_TOKENS = 1e9;
+var tokens = (v) => count(v) <= MAX_TOKENS ? count(v) : 0;
+var isObject2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+function readCursors(home) {
+  const file2 = join14(home, ".state", CURSORS);
+  if (!existsSync10(file2)) return { cursors: {}, corrupt: false };
+  try {
+    const parsed = JSON.parse(readFileSync13(file2, "utf8"));
+    if (!isObject2(parsed)) return { cursors: {}, corrupt: true };
+    const cursors = {};
+    for (const [path, raw] of Object.entries(parsed)) {
+      if (!isObject2(raw) || !Number.isSafeInteger(raw.offset) || raw.offset < 0) return { cursors: {}, corrupt: true };
+      cursors[path] = {
+        offset: raw.offset,
+        keys: Array.isArray(raw.keys) ? raw.keys.filter((k) => typeof k === "string").slice(-KEPT_KEYS) : [],
+        focus: typeof raw.focus === "string" && ID_RE.test(raw.focus) ? raw.focus : null,
+        seen: count(raw.seen)
+      };
+    }
+    return { cursors, corrupt: false };
+  } catch {
+    return { cursors: {}, corrupt: true };
+  }
+}
+var isRegularFile = (path) => {
+  try {
+    return lstatSync4(path).isFile();
+  } catch {
+    return false;
+  }
+};
+function transcriptFiles(input2) {
+  const main2 = input2.transcript_path;
+  if (typeof main2 !== "string" || !isAbsolute4(main2) || !main2.endsWith(".jsonl") || !isRegularFile(main2)) return [];
+  const files = [resolve4(main2)];
+  const session = input2.session_id;
+  if (typeof session !== "string" || !SESSION_RE.test(session)) return files;
+  const walk = (dir, depth) => {
+    let entries;
+    try {
+      entries = readdirSync7(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = join14(dir, entry.name);
+      if (entry.isFile() && entry.name.endsWith(".jsonl")) files.push(full);
+      else if (entry.isDirectory() && depth < SUBAGENT_DEPTH) walk(full, depth + 1);
+    }
+  };
+  const sessionDir = join14(dirname5(files[0]), session);
+  const isRealDir = (path) => {
+    try {
+      return lstatSync4(path).isDirectory();
+    } catch {
+      return false;
+    }
+  };
+  if (isRealDir(sessionDir) && isRealDir(join14(sessionDir, "subagents"))) walk(join14(sessionDir, "subagents"), 0);
+  return files;
+}
+function readNew(path, offset, budget) {
+  let fd;
+  try {
+    fd = openSync3(path, "r");
+  } catch {
+    return null;
+  }
+  try {
+    const size = lstatSync4(path).size;
+    if (size <= offset) return { text: "", next: size < offset ? size : offset, size };
+    const length = Math.min(size - offset, budget);
+    const buffer = Buffer.alloc(length);
+    const read = readSync3(fd, buffer, 0, length, offset);
+    const end = buffer.lastIndexOf(10, read - 1);
+    if (end < 0) return { text: "", next: read === budget ? offset + read : offset, size };
+    return { text: buffer.subarray(0, end + 1).toString("utf8"), next: offset + end + 1, size };
+  } catch {
+    return null;
+  } finally {
+    closeSync3(fd);
+  }
+}
+function attribute(focus, inProgress) {
+  if (focus && inProgress.includes(focus)) return { task: focus, via: "focus", shared: [] };
+  if (inProgress.length === 1) return { task: inProgress[0], via: "single", shared: [] };
+  if (inProgress.length > 1) return { task: null, via: "shared", shared: inProgress };
+  return { task: null, via: "none", shared: [] };
+}
+function nextFocus(focus, content, idPrefix) {
+  if (!Array.isArray(content)) return focus;
+  const own2 = (id) => typeof id === "string" && ID_RE.test(id) && id.split("-")[0] === idPrefix;
+  for (const block2 of content) {
+    if (!isObject2(block2) || block2.type !== "tool_use" || typeof block2.name !== "string" || !isObject2(block2.input)) continue;
+    const tool = WAYFINDER_TOOL.exec(block2.name)?.[1];
+    if (tool === "wf_log" && own2(block2.input.task_id)) focus = block2.input.task_id;
+    if (tool === "wf_set_status" && own2(block2.input.id) && isStatus(block2.input.status)) {
+      if (block2.input.status === "in-progress") focus = block2.input.id;
+      else if (focus === block2.input.id) focus = null;
+    }
+  }
+  return focus;
+}
+function collectUsage(home, project, input2, clock = systemClock) {
+  assertSlug(project.slug);
+  const files = transcriptFiles(input2);
+  if (!files.length) return;
+  const { cursors, corrupt } = readCursors(home);
+  let inProgress = [];
+  try {
+    inProgress = listTasks(home, project.slug).tasks.filter((x) => x.status === "in-progress").map((x) => x.id);
+  } catch {
+  }
+  const nowMs = clock().getTime();
+  const seenKeys = new Set(files.flatMap((f) => cursors[f]?.keys ?? []));
+  const totals = /* @__PURE__ */ new Map();
+  const pending = /* @__PURE__ */ new Map();
+  let budget = MAX_READ_BYTES;
+  let sessionFocus = cursors[files[0]]?.focus ?? null;
+  files.forEach((file2, index) => {
+    const saved = cursors[file2];
+    const main2 = index === 0;
+    let start = saved?.offset;
+    if (start === void 0 && corrupt) {
+      try {
+        start = lstatSync4(file2).size;
+      } catch {
+        return;
+      }
+    }
+    const chunk = budget > 0 ? readNew(file2, start ?? 0, budget) : null;
+    if (!chunk) return;
+    budget -= Math.max(0, chunk.next - (start ?? 0));
+    const keys = [...saved?.keys ?? []];
+    let focus = main2 ? sessionFocus : null;
+    for (const line of chunk.text.split("\n")) {
+      if (!line.includes('"assistant"')) continue;
+      let entry;
+      try {
+        entry = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (!isObject2(entry) || entry.type !== "assistant" || !isObject2(entry.message)) continue;
+      const message = entry.message;
+      const usage = isObject2(message.usage) ? message.usage : null;
+      const model = typeof message.model === "string" ? message.model : "";
+      const messageId = typeof message.id === "string" ? message.id : "";
+      const requestId = typeof entry.requestId === "string" ? entry.requestId : "";
+      const key = messageId || requestId ? `${messageId}|${requestId}`.slice(0, 200) : null;
+      if (usage && model !== "<synthetic>" && !(key && seenKeys.has(key))) {
+        const counters = { in: tokens(usage.input_tokens), out: tokens(usage.output_tokens), cacheRead: tokens(usage.cache_read_input_tokens), cacheWrite: tokens(usage.cache_creation_input_tokens) };
+        if (counters.in + counters.out + counters.cacheRead + counters.cacheWrite > 0) {
+          if (key) {
+            seenKeys.add(key);
+            keys.push(key);
+          }
+          const at = new Date(typeof entry.timestamp === "string" ? entry.timestamp : NaN);
+          const day = localDay(Number.isNaN(at.getTime()) ? clock() : at);
+          const who = attribute(main2 ? focus : sessionFocus, inProgress);
+          const line2 = { v: 1, day, agent: "claude", model: MODEL_RE.test(model) ? model : "unknown", ...who, in: 0, out: 0, cacheRead: 0, cacheWrite: 0, messages: 0 };
+          const id = JSON.stringify([line2.day, line2.model, line2.task, line2.via, line2.shared]);
+          const sum = totals.get(id) ?? line2;
+          sum.in += counters.in;
+          sum.out += counters.out;
+          sum.cacheRead += counters.cacheRead;
+          sum.cacheWrite += counters.cacheWrite;
+          sum.messages += 1;
+          totals.set(id, sum);
+        }
+      }
+      if (main2) focus = nextFocus(focus, message.content, project.idPrefix);
+    }
+    if (main2) sessionFocus = focus;
+    if (corrupt || chunk.next !== start || main2 && focus !== (saved?.focus ?? null)) {
+      pending.set(file2, { start: saved?.offset, cursor: { offset: chunk.next, keys: keys.slice(-KEPT_KEYS), focus: main2 ? focus : null, seen: nowMs } });
+    }
+  });
+  if (!pending.size) return;
+  withLock(home, () => {
+    const again = readCursors(home);
+    for (const [file2, { start }] of pending) if (again.cursors[file2]?.offset !== start) return;
+    const next = {};
+    for (const [file2, cursor] of Object.entries(again.cursors)) if (nowMs - cursor.seen <= CURSOR_TTL_MS) next[file2] = cursor;
+    for (const [file2, { cursor }] of pending) next[file2] = cursor;
+    writeState(home, CURSORS, next);
+    if (!totals.size) return;
+    const dir = safeJoin(home, "projects", project.slug, "usage");
+    mkdirSync4(dir, { recursive: true });
+    if (!existsSync10(join14(dir, ".gitignore"))) writeFileSync2(join14(dir, ".gitignore"), "*\n");
+    const byMonth = /* @__PURE__ */ new Map();
+    for (const line of totals.values()) byMonth.set(line.day.slice(0, 7), `${byMonth.get(line.day.slice(0, 7)) ?? ""}${JSON.stringify(line)}
+`);
+    for (const [month, text2] of byMonth) appendFileSync(safeJoin(home, "projects", project.slug, "usage", `${month}.jsonl`), text2);
+  });
+}
+
+// src/hook.ts
+var HOOK_EVENTS = ["session-start", "prompt", "pre-tool", "post-tool-failure", "stop", "session-end"];
 var MAX_CONTEXT = 4e3;
 var MAX_TITLE2 = 80;
 var MAX_HISTORY_BLOCK = 1200;
@@ -50073,7 +50284,7 @@ var ERRORS_SHOWN = 5;
 function manifestDefaults(env) {
   if (!env.CLAUDE_PLUGIN_ROOT) return {};
   try {
-    const manifest = JSON.parse(readFileSync13(join14(env.CLAUDE_PLUGIN_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync14(join15(env.CLAUDE_PLUGIN_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
     const value = (key) => {
       const v = manifest?.userConfig?.[key]?.default;
       return typeof v === "string" ? v : void 0;
@@ -50098,7 +50309,7 @@ function consumerDir2(input2, env) {
 function projectFor(home, input2, env) {
   const dir = consumerDir2(input2, env);
   if (!dir) return null;
-  const root = findRepoRoot(dir) ?? resolve4(dir);
+  const root = findRepoRoot(dir) ?? resolve5(dir);
   return matchProject(home, root);
 }
 function shouldAskRegistration(home, input2, env) {
@@ -50125,7 +50336,7 @@ function recordWebOpening(home, lang, input2, env, nowMs) {
 }
 function consumerRoot(input2, env) {
   const dir = consumerDir2(input2, env);
-  return dir ? findRepoRoot(dir) ?? resolve4(dir) : null;
+  return dir ? findRepoRoot(dir) ?? resolve5(dir) : null;
 }
 function sessionContext(lang, slug, tasks, errors = [], notice = "") {
   const tr = (key, vars) => t(lang, key, vars);
@@ -50213,11 +50424,11 @@ function denyReason(home, input2) {
   const toolInput = input2.tool_input ?? {};
   if (tool === "apply_patch") {
     const patch = typeof toolInput.command === "string" ? toolInput.command : "";
-    return patchTargets(patch).find((target) => isWithin(home, resolve4(String(input2.cwd ?? "."), target))) ?? null;
+    return patchTargets(patch).find((target) => isWithin(home, resolve5(String(input2.cwd ?? "."), target))) ?? null;
   }
   if (tool === "Edit" || tool === "Write" || tool === "NotebookEdit") {
     const target = toolInput.file_path ?? toolInput.notebook_path;
-    if (typeof target === "string" && target && isWithin(home, resolve4(String(input2.cwd ?? "."), target))) return target;
+    if (typeof target === "string" && target && isWithin(home, resolve5(String(input2.cwd ?? "."), target))) return target;
     return null;
   }
   const shell = tool === "Bash" || tool === "PowerShell";
@@ -50226,7 +50437,7 @@ function denyReason(home, input2) {
   const cwd = shell && typeof input2.cwd === "string" ? input2.cwd : "";
   if (cwd && isWithin(home, cwd)) return cwd;
   const cmd = normalizeSlashes(text2);
-  const homeNorm = normalizeSlashes(resolve4(home)).replace(/\/+$/, "");
+  const homeNorm = normalizeSlashes(resolve5(home)).replace(/\/+$/, "");
   const msysHome = homeNorm.replace(/^([a-z]):/, "/$1");
   if (cmd.includes(homeNorm) || cmd.includes(msysHome) || cmd.includes("wayfinder_home") || /(^|[\s/~"'`=:(])\.wayfinder(?=$|[\s/"'`);])/.test(cmd)) return text2;
   return null;
@@ -50269,6 +50480,12 @@ function failureReminder(input2) {
 }
 function promptNotice(io, lang, key) {
   io.out(JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: t(lang, key) } }));
+}
+function recordUsage(home, project, input2, now) {
+  try {
+    collectUsage(home, project, input2, () => new Date(now()));
+  } catch {
+  }
 }
 function runHook(event, io, baseEnv = process.env, now = Date.now) {
   try {
@@ -50356,7 +50573,12 @@ language: ${lang}`;
       recordWebOpening(home, lang, input2, env, now());
       return 0;
     }
+    if (event === "session-end") {
+      recordUsage(home, project, input2, now);
+      return 0;
+    }
     if (event === "stop") {
+      recordUsage(home, project, input2, now);
       if (input2.stop_hook_active === true) return 0;
       if (checkFormat(home).state === "newer") return 0;
       const inProgress = listTasks(home, project.slug).tasks.filter((x) => x.status === "in-progress");
@@ -50374,7 +50596,7 @@ language: ${lang}`;
 }
 function readStdin() {
   try {
-    return readFileSync13(0, "utf8");
+    return readFileSync14(0, "utf8");
   } catch {
     return "";
   }

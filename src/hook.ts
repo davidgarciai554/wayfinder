@@ -15,8 +15,9 @@ import { listTasks, readTask, type Task } from './store/tasks.ts';
 import { flatten, neutralize } from './store/text.ts';
 import { localDay } from './store/time.ts';
 import { isStatus } from './store/transitions.ts';
+import { collectUsage } from './store/usage.ts';
 
-export const HOOK_EVENTS = ['session-start', 'prompt', 'pre-tool', 'post-tool-failure', 'stop'] as const;
+export const HOOK_EVENTS = ['session-start', 'prompt', 'pre-tool', 'post-tool-failure', 'stop', 'session-end'] as const;
 export type HookEvent = (typeof HOOK_EVENTS)[number];
 
 export interface HookIo {
@@ -319,6 +320,15 @@ function promptNotice(io: HookIo, lang: Lang, key: 'hook.prompt.automatedOrder' 
   io.out(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: t(lang, key) } }));
 }
 
+/** Token usage (plan 2026-12-15): its own try, so a failure never changes what the hook answers. */
+function recordUsage(home: string, project: { slug: string; idPrefix: string }, input: Record<string, unknown>, now: () => number): void {
+  try {
+    collectUsage(home, project, input, () => new Date(now()));
+  } catch {
+    // Unreadable transcript, a newer data format (withLock refuses) or a busy lock: nothing is counted this time.
+  }
+}
+
 /** Hooks never break the session: any failure exits 0 without output. */
 export function runHook(event: string, io: HookIo, baseEnv: NodeJS.ProcessEnv = process.env, now: () => number = Date.now): number {
   try {
@@ -414,7 +424,12 @@ export function runHook(event: string, io: HookIo, baseEnv: NodeJS.ProcessEnv = 
       recordWebOpening(home, lang, input, env, now());
       return 0;
     }
+    if (event === 'session-end') {
+      recordUsage(home, project, input, now);
+      return 0;
+    }
     if (event === 'stop') {
+      recordUsage(home, project, input, now);
       if (input.stop_hook_active === true) return 0;
       // Data from a newer format is read only (WAY-24): wf_log cannot record anything, so asking for it would only loop.
       if (checkFormat(home).state === 'newer') return 0;
