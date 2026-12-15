@@ -5,12 +5,13 @@ import { getHome } from './store/paths.ts';
 import { runMcp } from './mcp.ts';
 import { HOOK_EVENTS, readStdin, runHook } from './hook.ts';
 import { DEFAULT_PORT, startServer, webDir } from './server.ts';
+import { syncCapyUsage } from './store/capy-usage.ts';
 
 // Replaced at build time by esbuild; the fallback covers running the sources directly.
 declare const __WAYFINDER_VERSION__: string | undefined;
 const VERSION = typeof __WAYFINDER_VERSION__ === 'string' ? __WAYFINDER_VERSION__ : '0.0.0-dev';
 
-const COMMANDS = ['init', 'mcp', 'serve', 'hook'] as const;
+const COMMANDS = ['init', 'mcp', 'serve', 'hook', 'usage'] as const;
 type Command = (typeof COMMANDS)[number];
 
 export interface Io {
@@ -32,6 +33,7 @@ function help(lang: Lang): string {
     `  ${t(lang, 'cli.cmd.mcp')}`,
     `  ${t(lang, 'cli.cmd.serve')}`,
     `  ${t(lang, 'cli.cmd.hook')}`,
+    `  ${t(lang, 'cli.cmd.usage')}`,
     '',
     t(lang, 'cli.options'),
   ].join('\n');
@@ -69,6 +71,7 @@ export async function main(argv: string[], io: Io = defaultIo, env: NodeJS.Proce
       return runHook(event, { stdin: readStdin, out: io.out }, env);
     }
     if (command === 'serve') return await runServe(argv.slice(1), lang, io, env);
+    if (command === 'usage') return await runUsage(argv.slice(1), lang, io, env);
     if (command === 'mcp') {
       await runMcp(VERSION, env);
       return 0;
@@ -90,6 +93,22 @@ function option(args: string[], name: string): string | undefined {
   return i === -1 ? undefined : args[i + 1];
 }
 
+
+/** `usage sync-capy`: the only command that talks to the network (plan 2026-12-15-consumo-de-capy). */
+async function runUsage(args: string[], lang: Lang, io: Io, env: NodeJS.ProcessEnv): Promise<number> {
+  const slug = option(args, '--project');
+  if (args[0] !== 'sync-capy' || !slug) {
+    io.err(t(lang, 'cli.usageSync.usage'));
+    return 2;
+  }
+  const home = getHome(env);
+  assertInitialized(home);
+  const result = await syncCapyUsage(home, slug, { env, capyProject: option(args, '--capy-project'), from: option(args, '--from') });
+  io.out(t(lang, 'cli.usageSync.done', { lines: result.lines, from: result.from, to: result.to }));
+  if (result.discarded > 0) io.err(t(lang, 'cli.warning', { message: t(lang, 'cli.usageSync.discarded', { count: result.discarded }) }));
+  for (const w of result.warnings) io.err(t(lang, 'cli.warning', { message: t(lang, w.key, w.vars) }));
+  return 0;
+}
 
 async function runServe(args: string[], lang: Lang, io: Io, env: NodeJS.ProcessEnv): Promise<number> {
   const home = getHome(env);

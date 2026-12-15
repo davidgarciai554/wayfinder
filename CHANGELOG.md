@@ -4,6 +4,17 @@ Los cambios de Wayfinder que nota quien lo usa, agrupados por tema. El formato s
 
 La 1.0.0 es la primera versión publicada y etiquetada; las copias anteriores se distribuyeron con el número `0.1.0`. Entre paréntesis va la tarea de Wayfinder de cada cambio.
 
+## [Sin publicar]
+
+### Añadido
+
+- Consumo de Capy en la pestaña «Consumo»: `wayfinder usage sync-capy --project <proyecto> --capy-project <código>` descarga el uso de modelos de un proyecto de Capy (API de uso, solo lectura, clave en `CAPY_API_KEY`) y lo guarda por modelo, día y tarea en `usage/capy/`; la tarea sale de los WAY-n del título del hilo. Es el único comando que usa la red. Ver «Consumo de Capy» en el [README en español](README.es.md) (CHI-102).
+- La pestaña «Consumo» gana un selector «Origen» (Todos, Claude Code, Capy) y, en «Todos», una etiqueta de texto por fila. `GET /api/projects/<proyecto>/usage` acepta `agent=all|claude|capy`; `byModel`, `byTask[].models` y `byDay[].models` añaden `agent` (con «Todos» un mismo modelo puede salir en dos filas, una por origen) y la respuesta añade `capySync`.
+
+### Seguridad
+
+- El detector de secretos reconoce las claves de la API de Capy (`capy_…`) (CHI-102).
+
 ## [1.1.0] - 2026-12-15
 
 ### Añadido

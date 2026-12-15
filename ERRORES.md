@@ -416,3 +416,14 @@
 - **Archivos modificados:** ninguno.
 - **Validación:** `git -C ~/.wayfinder status --porcelain` vacío y último commit a las 14:14, anterior a la sesión de prueba (14:45).
 - **Resultado:** sin cambio de código; riesgo de procedimiento documentado.
+
+## 2026-12-15 · Una captura contra `e2e/fixture-server.ts` arrancado a mano falla con `ERR_CONNECTION_REFUSED` (consumo de Capy, CHI-102)
+
+- **Contexto:** hilo WAYF-29, Windows 11, Node 24.12. Para sacar capturas de la pestaña «Consumo» se arrancó `WAYFINDER_LANG=es node e2e/fixture-server.ts` (primero con `&` de bash, después como proceso desacoplado) y a los 3-6 s se lanzó un script de Playwright contra `http://127.0.0.1:4555`.
+- **Reproducción:** arrancar el servidor de pruebas y navegar a la página antes de que termine de sembrar los datos.
+- **Salida observada:** `page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4555/#/consumo-capy/usage`. Con `&` de bash en esta shell, además, el proceso ni llegó a vivir (el log quedó vacío).
+- **Causa (confirmada):** el servidor solo escucha después de sembrar el proyecto de pruebas (muchos `git commit` de la fixture), y eso tarda bastante más que unos segundos; no es un fallo del código.
+- **Solución:** arrancarlo como proceso desacoplado (`execution: detached`) y sondear `GET /api/projects` hasta que responda 200 antes de abrir el navegador; `npx playwright test` ya lo espera con `webServer.url`. Pararlo por su operación, no con `pkill`, y soltar el candado de e2e.
+- **Archivos modificados:** ninguno por este error.
+- **Validación:** con el sondeo, las tres capturas se generaron (`usage-todos-1280`, `usage-capy-1280`, `usage-todos-320`).
+- **Resultado:** resuelto (error de procedimiento).

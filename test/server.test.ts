@@ -780,3 +780,28 @@ test('usage: aggregates by model, task and day, names tasks as they are now, and
   assert.equal((await get(port, '/api/projects/nope/usage')).status, 404);
   assert.equal((await get(port, '/api/projects/demo/usage/extra')).status, 404);
 });
+
+test('usage: the source filter splits Claude Code from Capy, adds both by default and reports the last Capy sync', async (t) => {
+  const { home, port } = await serve(t);
+  const line = (agent: 'claude' | 'capy', n: number) =>
+    JSON.stringify({ v: 1, day: '2026-12-10', agent, model: 'claude-opus-5-5', task: null, via: 'none', shared: [], in: n, out: 0, cacheRead: 0, cacheWrite: 0, messages: agent === 'claude' ? 1 : 0 });
+  const dir = join(home, 'projects', 'demo', 'usage');
+  mkdirSync(join(dir, 'capy'), { recursive: true });
+  writeFileSync(join(dir, '2026-12.jsonl'), `${line('claude', 10)}\n`);
+  writeFileSync(join(dir, 'capy', '2026-12.jsonl'), `${line('capy', 5)}\n`);
+  const read = async (query: string) => {
+    const r = await get(port, `/api/projects/demo/usage?from=2026-12-01&to=2026-12-31${query}`);
+    return { status: r.status, body: JSON.parse(r.body) };
+  };
+  const all = await read('');
+  assert.deepEqual([all.body.agent, all.body.totals.in, all.body.capySync], ['all', 15, null]);
+  assert.deepEqual(all.body.byModel.map((m: { agent: string; in: number }) => [m.agent, m.in]), [['claude', 10], ['capy', 5]]);
+  assert.deepEqual((await read('&agent=claude')).body.totals.in, 10);
+  assert.deepEqual((await read('&agent=capy')).body.byDay[0].models, [{ agent: 'capy', model: 'claude-opus-5-5', in: 5, out: 0, cacheRead: 0, cacheWrite: 0, messages: 0 }]);
+  const bad = await read('&agent=codex');
+  assert.equal(bad.status, 400);
+  assert.match(bad.body.error, /Invalid usage source/);
+  mkdirSync(join(home, '.state'), { recursive: true });
+  writeFileSync(join(home, '.state', 'capy-sync.json'), JSON.stringify({ demo: { at: '2026-12-14T09:30:00+01:00', from: '2026-11-10', to: '2026-12-14' }, other: 1 }));
+  assert.deepEqual((await read('')).body.capySync, { at: '2026-12-14T09:30:00+01:00', from: '2026-11-10', to: '2026-12-14' });
+});

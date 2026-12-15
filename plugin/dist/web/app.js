@@ -980,6 +980,7 @@ async function renderProject() {
 
 // ---------- usage (read only) ----------
 const USAGE_PERIODS = ['7', '30', '90', 'all'];
+const USAGE_AGENTS = ['all', 'claude', 'capy'];
 const USAGE_COUNTERS = ['in', 'out', 'cacheRead', 'cacheWrite'];
 /** The person changed the period: the next paint says so in the status region. */
 let announceUsage = false;
@@ -1039,7 +1040,7 @@ function daysBetween(first, last) {
  * One column per day, stacked by model with the colours of the model marks. Decorative (aria-hidden): the
  * summary above it says the same in words and the figures stay in the «Por día» table.
  */
-function usageChart(data, period, fmt, periodLabel) {
+function usageChart(data, period, fmt, periodLabel, agentLabel) {
   const byDay = new Map(data.byDay.map((d) => [d.day, d]));
   const days = data.byDay.length ? daysBetween(period === 'all' ? data.byDay[0].day : data.from, data.to) : [];
   const max = Math.max(0, ...data.byDay.map(usageTotal));
@@ -1067,7 +1068,7 @@ function usageChart(data, period, fmt, periodLabel) {
   };
 
   const summary = el('p', { id: 'usage-chart-summary', class: 'hint usage-chart-summary',
-    text: t('web.usage.chart.summary', { period: periodLabel, days: data.byDay.length, total: fmt(usageTotal(data.totals)), peak: peak.day, peakTotal: fmt(max) }) });
+    text: t('web.usage.chart.summary', { period: periodLabel, agent: agentLabel, days: data.byDay.length, total: fmt(usageTotal(data.totals)), peak: peak.day, peakTotal: fmt(max) }) });
   const legend = el('p', { class: 'usage-chart-legend', 'aria-hidden': 'true' }, el('span', { text: t('web.usage.chart.legend') }),
     ...models.map((m) => el('span', { class: 'usage-legend-item' }, modelMark(m), el('span', { class: 'mono', text: m }))));
   const scroller = el('div', { class: 'usage-chart-scroll' }, el('div', { class: 'usage-chart', 'aria-hidden': 'true' }, ...days.map(column)));
@@ -1092,7 +1093,11 @@ async function renderUsage() {
   const stored = readTextPref(prefKey);
   const period = USAGE_PERIODS.includes(stored) ? stored : '30';
   const periodLabel = t(`web.usage.period.${period}`);
-  const data = await api(`/api/projects/${slug}/usage?${usageQuery(period)}`);
+  const agentKey = `usageAgent.${view.slug}`;
+  const storedAgent = readTextPref(agentKey);
+  const agent = USAGE_AGENTS.includes(storedAgent) ? storedAgent : 'all';
+  const agentLabel = t(`web.usage.agent.${agent}`);
+  const data = await api(`/api/projects/${slug}/usage?${usageQuery(period)}&agent=${agent}`);
   const number = new Intl.NumberFormat(lang, { useGrouping: 'always' });
   const fmt = (n) => number.format(n);
 
@@ -1101,12 +1106,21 @@ async function renderUsage() {
     id: 'usage-period', 'data-focus': 'usage-period',
     onchange: (e) => { writePref(prefKey, e.currentTarget.value); announceUsage = true; render({ keepFocus: true, focus: 'usage-period' }); },
   }, USAGE_PERIODS.map((p) => el('option', { value: p, selected: p === period, text: t(`web.usage.period.${p}`) })));
-  const controls = el('div', { class: 'usage-controls' }, el('label', { for: 'usage-period', text: t('web.usage.period') }), select);
-  const note = el('p', { class: 'hint usage-note', text: t('web.usage.note') });
+  const agentSelect = el('select', {
+    id: 'usage-agent', 'data-focus': 'usage-agent',
+    onchange: (e) => { writePref(agentKey, e.currentTarget.value); announceUsage = true; render({ keepFocus: true, focus: 'usage-agent' }); },
+  }, USAGE_AGENTS.map((a) => el('option', { value: a, selected: a === agent, text: t(`web.usage.agent.${a}`) })));
+  const controls = el('div', { class: 'usage-controls' },
+    el('div', { class: 'usage-control' }, el('label', { for: 'usage-period', text: t('web.usage.period') }), select),
+    el('div', { class: 'usage-control' }, el('label', { for: 'usage-agent', text: t('web.usage.agent') }), agentSelect));
+  const capyNote = data.capySync
+    ? t('web.usage.noteCapy', { date: data.capySync.at.slice(0, 10), slug: view.slug })
+    : t('web.usage.noteNoCapy', { slug: view.slug });
+  const note = el('p', { class: 'hint usage-note', text: `${t('web.usage.note')} ${capyNote}` });
   const announce = () => {
     if (!announceUsage) return;
     announceUsage = false;
-    setLive(t('web.usage.announce', { period: periodLabel, total: fmt(usageTotal(data.totals)) }));
+    setLive(t('web.usage.announce', { period: periodLabel, agent: agentLabel, total: fmt(usageTotal(data.totals)) }));
   };
 
   if (data.byModel.length === 0) {
@@ -1129,8 +1143,10 @@ async function renderUsage() {
     el('div', { class: 'table-scroll', role: 'region', 'aria-labelledby': `usage-${id}`, tabindex: '0', 'data-focus': `usage-${id}-table` },
       el('table', { class: 'usage-table' }, el('caption', { class: 'visually-hidden', text: t(caption, { period: periodLabel }) }), ...table)));
   const modelRows = (rows, max, sub) => rows.map((m) => el('tr', { class: sub ? 'usage-model' : null },
-    el('th', { scope: 'row', class: 'mono' }, el('div', { class: 'usage-name' }, modelMark(m.model), m.model), usageBar(m, max)), ...numberCells(m)));
+    el('th', { scope: 'row', class: 'mono' }, el('div', { class: 'usage-name' }, modelMark(m.model), m.model, agentTag(m)), usageBar(m, max)), ...numberCells(m)));
   const maxOf = (rows) => Math.max(0, ...rows.map(usageTotal));
+  // With every source in view each model says in words where it comes from; colour and shape stay for the model family.
+  const agentTag = (m) => (agent === 'all' ? el('span', { class: 'muted usage-agent-tag', text: ` · ${t(`web.usage.agent.${m.agent}`)}` }) : null);
 
   const byModel = section('model', t('web.usage.byModel'), 'web.usage.caption.model', [
     el('thead', {}, headRow(t('web.usage.col.model'))),
@@ -1159,12 +1175,12 @@ async function renderUsage() {
     el('thead', {}, headRow(t('web.usage.col.day'))),
     el('tbody', {}, data.byDay.map((d) => el('tr', {},
       el('th', { scope: 'row', class: 'mono' }, el('div', { text: d.day }), usageBar(d, dayMax),
-        el('ul', { class: 'usage-day-models' }, d.models.map((m) => el('li', { class: 'usage-name' }, modelMark(m.model), `${m.model} · ${fmt(usageTotal(m))}`)))),
+        el('ul', { class: 'usage-day-models' }, d.models.map((m) => el('li', { class: 'usage-name' }, modelMark(m.model), `${m.model}${agent === 'all' ? ` · ${t(`web.usage.agent.${m.agent}`)}` : ''} · ${fmt(usageTotal(m))}`)))),
       ...numberCells(d)))),
     el('tfoot', {}, totalRow()),
   ]);
 
-  const chart = usageChart(data, period, fmt, periodLabel);
+  const chart = usageChart(data, period, fmt, periodLabel, agentLabel);
   main.replaceChildren(head, controls, note, chart.section, byModel, byTask, byDay);
   chart.reveal();
   announce();

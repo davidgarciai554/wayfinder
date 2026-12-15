@@ -275,6 +275,25 @@ Al terminar cada respuesta (hook Stop) y al cerrar la sesión (hook SessionEnd),
 - **Qué se guarda:** solo números enteros, el nombre del modelo, el día y el ID de la tarea, en `projects\<proyecto>\usage\AAAA-MM.jsonl`, fuera de git. Nunca el texto de los mensajes, rutas ni IDs de sesión. Hasta dónde se ha leído cada transcript va en `.state\`.
 - **Límites:** se cuenta desde la versión que lo incluye; las sesiones anteriores no se importan. No cuenta Codex ni otros agentes. Si una sesión se corta sin SessionEnd, lo último se recoge cuando se reanuda. Con datos de un formato más nuevo no se anota nada.
 
+#### Consumo de Capy
+
+Wayfinder también puede mostrar en la misma pestaña los tokens que gastan los hilos de Capy de un proyecto (el agente en la nube donde trabajan los Captains y las crews). Es la única parte de Wayfinder que habla con la red: al ejecutar el comando de abajo pide a `https://api.capy.ai` la serie horaria de uso de un proyecto de Capy. Nada se ejecuta solo y la web nunca llama a Capy.
+
+1. En Capy, crea una clave de API de un **service user** con el rol `read_only` limitado al proyecto que quieras seguir. No uses una clave personal.
+2. Ponla en el entorno, nunca en un archivo. En PowerShell, para la ventana actual: `$env:CAPY_API_KEY = "capy_..."`; para conservarla, `setx CAPY_API_KEY "capy_..."` y abre otra terminal.
+3. Sincroniza (la primera vez indica qué proyecto de Capy es este, por su código o id; se recuerda en `PROJECT.md` como `capyProject`):
+
+```powershell
+wayfinder usage sync-capy --project <proyecto> --capy-project <código de Capy>
+wayfinder usage sync-capy --project <proyecto>
+```
+
+- **Qué se lee:** por defecto los últimos 35 días (`--from AAAA-MM-DD` llega más atrás), solo el uso de modelos (no revisiones, máquinas ni imágenes) y solo tokens. La ventana se reescribe cada vez, así que repetir el comando nunca cuenta dos veces y los días recientes que Capy corrige se actualizan.
+- **Tareas:** un hilo cuenta para una tarea cuando su título la nombra («Plan (WAY-7)»). Varias tareas en el título cuentan como compartido; ninguna, como «Sin tarea». Pon «(WAY-n)» en el título de cada hilo de crew para tener la vista por tarea. El título solo se lee, no se guarda.
+- **Qué se guarda:** los mismos números que de Claude Code (modelo, día, tarea, tokens) en `projects\<proyecto>\usage\capy\AAAA-MM.jsonl`, fuera de git, y la fecha de la última sincronización en `.state\`. Ni ids de hilo, ni títulos, ni dinero. Los modelos pierden el prefijo del proveedor (`anthropic/claude-opus-5-5` queda como `claude-opus-5-5`).
+- **La clave:** se lee de `CAPY_API_KEY` solo mientras corre el comando. Nunca se escribe en la carpeta de datos, en los registros ni en los mensajes de error, y el servidor es fijo. Si la sincronización falla por cualquier motivo (clave, red, límite de peticiones, Capy no disponible), no se escribe nada.
+- **En la pestaña:** un selector «Origen» (Todos, Claude Code, Capy) junto al periodo; con «Todos» cada fila dice con texto de dónde viene. Las cifras son las que devuelve la API de uso de Capy en la última sincronización.
+
 ## Web
 
 Escribe en el chat **«abre Wayfinder»** (o «open Wayfinder»). Como en el registro, tiene que ser esa frase, escrita por ti: un «sí» no basta.
