@@ -4,7 +4,7 @@ Los cambios de Wayfinder que nota quien lo usa, agrupados por tema. El formato s
 
 La 1.0.0 es la primera versión publicada y etiquetada; las copias anteriores se distribuyeron con el número `0.1.0`. Entre paréntesis va la tarea de Wayfinder de cada cambio.
 
-## [Sin publicar]
+## [1.1.0] - 2026-12-15
 
 ### Añadido
 
