@@ -36,6 +36,13 @@
           { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/dist/wayfinder.mjs", "hook", "stop"] }
         ]
       }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/dist/wayfinder.mjs", "hook", "session-end"] }
+        ]
+      }
     ]
   }
 }

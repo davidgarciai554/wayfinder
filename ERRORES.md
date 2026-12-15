@@ -394,3 +394,25 @@
 - **Resultado:** sin resolver hasta la decisión sobre el MCP.
 - **Actualización (2026-11-27, plan v2 aprobado, D6 = B):** `plugin/.codex-plugin/plugin.json` apunta a `plugin/hooks/codex-hooks.json` (`wayfinder hook <evento>` / `wayfinder.cmd hook <evento>`) y a `plugin/codex-mcp.json` (`wayfinder mcp` con `env_vars`). Validación con `CODEX_HOME` temporal y el paquete de la rama instalado con `npm install -g --prefix <temporal>`: `codex mcp list` muestra `wayfinder mcp` sin placeholders, la skill aparece en `codex debug prompt-input` y «registra este proyecto» queda registrada. Resultado: resuelto para Codex CLI 0.172.0 en Windows; el flujo completo queda pendiente de la prueba manual (`docs/prueba-codex.md`).
 
+
+## 2026-12-15 · Una prueba que lanza el bundle falla con `session-end` porque `plugin/dist` estaba sin reconstruir
+
+- **Contexto:** incremento 1 de `Planes/2026-12-15-panel-de-consumo-de-tokens.md` v1 (consumo de tokens), Windows 11, Node 24.12.
+- **Reproducción:** añadir un evento a `HOOK_EVENTS` en `src/hook.ts` y ejecutar `node --test test/usage.test.ts` sin `npm run build`.
+- **Salida observada:** la prueba «Stop and SessionEnd racing over the same transcript» recibe los códigos `[0, 2, 0]`: el `hook session-end` del bundle sale con 2 (evento desconocido).
+- **Causa (confirmada):** `node --test` sobre un archivo no pasa por `pretest`, así que las pruebas que lanzan `plugin/dist/wayfinder.mjs` usan el bundle anterior al cambio.
+- **Solución:** `npm run build` antes de ejecutar a mano una prueba que lance el bundle; `npm test` ya lo hace con `pretest`. No requiere cambios de código.
+- **Archivos modificados:** ninguno por este error.
+- **Validación:** tras `npm run build`, `node --test test/usage.test.ts test/codex.test.ts` → 24/24, y `npm test` → 257/257.
+- **Resultado:** resuelto (error de procedimiento).
+
+## 2026-12-15 · Con `claude -p --plugin-dir`, el MCP del plugin usa la carpeta de datos real aunque `WAYFINDER_HOME` sea temporal
+
+- **Contexto:** verificación funcional del incremento 1 del consumo de tokens. Claude Code 2.1.332 en Windows 11, con `claude -p --plugin-dir <repo>/plugin` en un repositorio temporal y `WAYFINDER_HOME` apuntando a una carpeta temporal.
+- **Reproducción:** una sesión headless en la que Claude llame a una herramienta `wf_*` (en la prueba, `wf_log` sin que se lo pidieran).
+- **Salida observada:** los hooks usan la carpeta temporal (`WAYFINDER_HOME` gana en `hookEnv`), pero `wf_log` respondió «Este repositorio no está registrado en Wayfinder»: el servidor MCP del plugin recibe `WAYFINDER_HOME=${user_config.home}` desde `plugin/.mcp.json`, cuyo valor por defecto es la carpeta real. No se escribió nada en ella: el repositorio temporal no estaba registrado allí, y `git status` de la carpeta real siguió limpio, con su último commit anterior a la prueba.
+- **Causa (confirmada por la configuración y la respuesta):** el `env` de `.mcp.json` sustituye a la variable de entorno del proceso; es la misma diferencia entre hooks y MCP que la entrada de 2026-10-21 sobre los valores por defecto de `userConfig`.
+- **Solución:** en verificaciones con una sesión real, no pedir ni permitir herramientas `wf_*` salvo que la opción `home` del plugin apunte a la carpeta temporal. El consumo se verificó con turnos sin herramientas de Wayfinder; el foco por `wf_set_status`/`wf_log` se cubre con fixtures y con la forma de las llamadas reales (nombres e IDs) en transcripts existentes.
+- **Archivos modificados:** ninguno.
+- **Validación:** `git -C ~/.wayfinder status --porcelain` vacío y último commit a las 14:14, anterior a la sesión de prueba (14:45).
+- **Resultado:** sin cambio de código; riesgo de procedimiento documentado.

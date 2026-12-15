@@ -144,7 +144,7 @@ Without the plugin, or with Docker, see how to remove them in their sections: "[
 
 The data folder (`~/.wayfinder`, or the one you set in `home`) is a git repository with no remote. Wayfinder never uploads it anywhere, so backing it up is up to you. It holds:
 
-- `projects\`: your tasks, logs, errors and screenshots.
+- `projects\`: your tasks, logs, errors and screenshots. Token usage (`projects\<project>\usage\`) lives here too, but outside git: only a copy of the whole folder keeps it.
 - `config.json` and `FORMAT`: the settings and the data format version.
 - `.state\`: short-lived data that is not in git, such as the chat orders of the last 15 minutes and the repositories you said no to.
 
@@ -265,6 +265,15 @@ Write the order with the ID, for example "approve WAY-4". For several at once, o
 1. Claude reviews the proposal before approving it.
 2. If it sees something suspicious (hidden instructions, requests for secrets, network commands…), it explains the reason and does not approve it until you repeat the order, for example "approve WAY-4 anyway".
 3. Only proposals created by Claude are approved via chat, and they are marked "Approved via chat".
+
+### Token usage
+
+When each reply ends (Stop hook) and when the session closes (SessionEnd hook), Wayfinder records how many tokens Claude Code spent in a registered project: input, output, cache read and cache write, by model, day and task. Subagents count too, with their own model. For now it is only stored; the tab to view it comes in a later version.
+
+- **Where it comes from:** the transcript Claude Code writes on your PC and passes to the hooks. It is an estimate and may differ from `/usage`. The transcript format is not a public contract, so a new Claude Code version could stop being counted, but it never breaks the session.
+- **Which task it goes to:** the last task Claude set in progress or logged with `wf_log` in that session, if it is still in progress. Otherwise, the only in-progress task; with several, "shared" between them; with none, "no task".
+- **What is stored:** only integers, the model name, the day and the task ID, in `projects\<project>\usage\YYYY-MM.jsonl`, outside git. Never the text of the messages, paths or session IDs. How far each transcript has been read is kept in `.state\`.
+- **Limits:** usage counts from the version that includes it; earlier sessions are not imported. Codex and other agents are not counted. If a session is cut without SessionEnd, the last part is picked up when it resumes. With data from a newer format nothing is recorded.
 
 ## Web board
 
