@@ -330,6 +330,23 @@ main:focus { outline: none; }
 .dep-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--wf-space-1); overflow-wrap: anywhere; }
 .error-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--wf-space-2); overflow-wrap: anywhere; }
 
+/* Usage: tables in named regions that scroll sideways only when they do not fit (the page never does). */
+.usage-controls { display: inline-flex; align-items: center; gap: var(--wf-space-2); margin-bottom: var(--wf-space-3); font-size: 13px; color: var(--wf-muted); }
+.usage-note { max-width: 70ch; margin-bottom: var(--wf-space-4); }
+.usage-section { max-width: 960px; margin-bottom: var(--wf-space-6); }
+.usage-section h2 { font-size: 17px; margin-bottom: var(--wf-space-2); }
+.table-scroll { overflow-x: auto; background: var(--wf-surface); border: 1px solid var(--wf-border); border-radius: var(--wf-radius-md); }
+.usage-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.usage-table th, .usage-table td { padding: var(--wf-space-2) var(--wf-space-3); border-bottom: 1px solid var(--wf-border); text-align: left; vertical-align: baseline; }
+.usage-table thead th { background: var(--wf-column); font-size: 13px; font-weight: 600; }
+.usage-table th[scope='row'], .usage-table th[scope='rowgroup'] { min-width: 11rem; font-weight: 400; overflow-wrap: break-word; }
+.usage-table .num { text-align: right; white-space: nowrap; font-family: var(--wf-font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.usage-table thead th.num { font-family: var(--wf-font-body); }
+.usage-table tbody + tbody { border-top: 2px solid var(--wf-border); }
+.usage-task th, .usage-task td { font-weight: 600; }
+.usage-model th[scope='row'] { padding-left: var(--wf-space-6); }
+.usage-table tfoot th, .usage-table tfoot td { background: var(--wf-column); font-weight: 600; border-bottom: 0; }
+
 /* Gallery */
 .gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--wf-space-4); }
 .shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -380,6 +397,7 @@ main:focus { outline: none; }
   .button, .tabs a, select, input[type='text'], .share summary { min-height: 44px; }
   .tabs a { display: inline-flex; align-items: center; }
   .jump a { display: inline-flex; align-items: center; min-height: 44px; }
+  .usage-task a { display: inline-flex; align-items: center; min-height: 44px; }
   /* A11Y-7: the whole card opens the task; its buttons stay above the title's tap area. */
   .card { position: relative; }
   .card .card-title::after { content: ''; position: absolute; inset: 0; }

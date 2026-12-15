@@ -268,7 +268,7 @@ Write the order with the ID, for example "approve WAY-4". For several at once, o
 
 ### Token usage
 
-When each reply ends (Stop hook) and when the session closes (SessionEnd hook), Wayfinder records how many tokens Claude Code spent in a registered project: input, output, cache read and cache write, by model, day and task. Subagents count too, with their own model. For now it is only stored; the tab to view it comes in a later version.
+When each reply ends (Stop hook) and when the session closes (SessionEnd hook), Wayfinder records how many tokens Claude Code spent in a registered project: input, output, cache read and cache write, by model, day and task. Subagents count too, with their own model. You see it in the «Usage» tab of the web board (`#/<project>/usage`): tables by model, by task and by day, for the last 7, 30 or 90 days or everything recorded. It shows tokens only, no money.
 
 - **Where it comes from:** the transcript Claude Code writes on your PC and passes to the hooks. It is an estimate and may differ from `/usage`. The transcript format is not a public contract, so a new Claude Code version could stop being counted, but it never breaks the session.
 - **Which task it goes to:** the last task Claude set in progress or logged with `wf_log` in that session, if it is still in progress. Otherwise, the only in-progress task; with several, "shared" between them; with none, "no task".

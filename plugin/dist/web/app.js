@@ -162,7 +162,7 @@ function timeEl(iso) {
 }
 
 // ---------- routing ----------
-const PAGES = ['board', 'task', 'log', 'errors', 'assets', 'project'];
+const PAGES = ['board', 'task', 'log', 'errors', 'usage', 'assets', 'project'];
 function parseHash() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const [slug, page = 'board', id, sub] = parts;
@@ -189,7 +189,7 @@ function renderChrome() {
   if (!hasProject) return;
   const current = view.page === 'task' ? 'board' : view.page;
   tabs.replaceChildren(
-    ...['board', 'log', 'errors', 'assets', 'project'].map((page) =>
+    ...['board', 'log', 'errors', 'usage', 'assets', 'project'].map((page) =>
       el('a', { href: href(view.slug, page), 'aria-current': page === current ? 'page' : null, text: t(`web.tab.${page}`) }),
     ),
   );
@@ -978,6 +978,102 @@ async function renderProject() {
   );
 }
 
+// ---------- usage (read only) ----------
+const USAGE_PERIODS = ['7', '30', '90', 'all'];
+const USAGE_COUNTERS = ['in', 'out', 'cacheRead', 'cacheWrite'];
+/** The person changed the period: the next paint says so in the status region. */
+let announceUsage = false;
+
+function localDay(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+}
+
+/** The days of a period, counted back from today on this browser's clock; 'all' asks for every recorded day. */
+function usageQuery(period) {
+  if (period === 'all') return 'from=all';
+  const today = new Date();
+  const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (Number(period) - 1));
+  return `from=${localDay(first)}&to=${localDay(today)}`;
+}
+
+const usageTotal = (c) => c.in + c.out + c.cacheRead + c.cacheWrite;
+
+async function renderUsage() {
+  const slug = encodeURIComponent(view.slug);
+  const prefKey = `usagePeriod.${view.slug}`;
+  const stored = readTextPref(prefKey);
+  const period = USAGE_PERIODS.includes(stored) ? stored : '30';
+  const periodLabel = t(`web.usage.period.${period}`);
+  const data = await api(`/api/projects/${slug}/usage?${usageQuery(period)}`);
+  const number = new Intl.NumberFormat(lang, { useGrouping: 'always' });
+  const fmt = (n) => number.format(n);
+
+  const head = el('div', { class: 'page-head' }, el('h1', { text: t('web.tab.usage') }));
+  const select = el('select', {
+    id: 'usage-period', 'data-focus': 'usage-period',
+    onchange: (e) => { writePref(prefKey, e.currentTarget.value); announceUsage = true; render({ keepFocus: true, focus: 'usage-period' }); },
+  }, USAGE_PERIODS.map((p) => el('option', { value: p, selected: p === period, text: t(`web.usage.period.${p}`) })));
+  const controls = el('div', { class: 'usage-controls' }, el('label', { for: 'usage-period', text: t('web.usage.period') }), select);
+  const note = el('p', { class: 'hint usage-note', text: t('web.usage.note') });
+  const announce = () => {
+    if (!announceUsage) return;
+    announceUsage = false;
+    setLive(t('web.usage.announce', { period: periodLabel, total: fmt(usageTotal(data.totals)) }));
+  };
+
+  if (data.byModel.length === 0) {
+    main.replaceChildren(head, controls, note, el('p', { class: 'empty', text: t('web.usage.empty') }));
+    announce();
+    return;
+  }
+
+  const numberCells = (c, tag = 'td') => [...USAGE_COUNTERS, 'total'].map((key) =>
+    el(tag, { class: 'num', text: fmt(key === 'total' ? usageTotal(c) : c[key]) }));
+  const headRow = (firstLabel) => el('tr', {},
+    el('th', { scope: 'col', text: firstLabel }),
+    ...[...USAGE_COUNTERS, 'total'].map((key) => el('th', { scope: 'col', class: 'num', text: t(`web.usage.col.${key}`) })));
+  const totalRow = () => el('tr', {}, el('th', { scope: 'row', text: t('web.usage.col.total') }), ...numberCells(data.totals));
+  // Each table is its own named region, so it can scroll sideways and be reached with the keyboard
+  // when it does not fit; the page itself never scrolls sideways (WCAG 1.4.10).
+  const section = (id, title, caption, table) => el('div', { class: 'usage-section' },
+    el('h2', { id: `usage-${id}`, tabindex: '-1', 'data-focus': `usage-${id}`, text: title }),
+    el('div', { class: 'table-scroll', role: 'region', 'aria-labelledby': `usage-${id}`, tabindex: '0', 'data-focus': `usage-${id}-table` },
+      el('table', { class: 'usage-table' }, el('caption', { class: 'visually-hidden', text: t(caption, { period: periodLabel }) }), ...table)));
+  const modelRows = (rows, sub) => rows.map((m) => el('tr', { class: sub ? 'usage-model' : null },
+    el('th', { scope: 'row', class: 'mono', text: m.model }), ...numberCells(m)));
+
+  const byModel = section('model', t('web.usage.byModel'), 'web.usage.caption.model', [
+    el('thead', {}, headRow(t('web.usage.col.model'))),
+    el('tbody', {}, modelRows(data.byModel)),
+    el('tfoot', {}, totalRow()),
+  ]);
+
+  const taskHeader = (row) => {
+    if (row.task && row.found) {
+      return [el('a', { href: href(view.slug, 'task', row.task), 'data-focus': `task:${row.task}` }, el('span', { class: 'mono', text: row.task }), ` · ${row.title}`), ' ', statusPill(row.status)];
+    }
+    if (row.task) return [el('span', { class: 'mono', text: row.task }), el('span', { class: 'muted', text: ` ${t('web.usage.taskMissing')}` })];
+    return [t(row.shared.length ? 'web.usage.shared' : 'web.usage.noTask', { ids: row.shared.join(', ') })];
+  };
+  const byTask = section('task', t('web.usage.byTask'), 'web.usage.caption.task', [
+    el('thead', {}, headRow(t('web.usage.col.task'))),
+    ...data.byTask.map((row) => el('tbody', {},
+      el('tr', { class: 'usage-task' }, el('th', { scope: 'rowgroup' }, ...taskHeader(row)), ...numberCells(row)),
+      ...modelRows(row.models, true))),
+    el('tfoot', {}, totalRow()),
+  ]);
+
+  const byDay = section('day', t('web.usage.byDay'), 'web.usage.caption.day', [
+    el('thead', {}, headRow(t('web.usage.col.day'))),
+    el('tbody', {}, data.byDay.map((d) => el('tr', {}, el('th', { scope: 'row', class: 'mono', text: d.day }), ...numberCells(d)))),
+    el('tfoot', {}, totalRow()),
+  ]);
+
+  main.replaceChildren(head, controls, note, byModel, byTask, byDay);
+  announce();
+}
+
 // ---------- projects ----------
 function renderProjects() {
   if (projects.length === 0) {
@@ -1035,6 +1131,7 @@ async function doRender(keepFocus, firstPaint, focus) {
     else if (view.page === 'task') await renderBoard();
     else if (view.page === 'log') await renderLog();
     else if (view.page === 'errors') await renderErrors();
+    else if (view.page === 'usage') await renderUsage();
     else if (view.page === 'assets') await renderAssets();
     else if (view.page === 'project') await renderProject();
     const onTask = view.page === 'task' && projects.some((p) => p.slug === view.slug);

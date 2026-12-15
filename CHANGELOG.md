@@ -9,7 +9,9 @@ La 1.0.0 es la primera versión publicada y etiquetada; las copias anteriores se
 ### Añadido
 
 - Plugin para Codex CLI, en versión preliminar: los hooks y el servidor MCP usan el comando global `wayfinder`. Ver «Uso desde Codex» en el [README en español](README.es.md) (WAY-7).
-- Registro del consumo de tokens de Claude Code y sus subagentes por modelo, día y tarea, en los hooks Stop y SessionEnd. Solo guarda números, modelo, día e ID de tarea, fuera de git; la vista en la web llegará después. Ver «Consumo de tokens» en el [README en español](README.es.md).
+- Registro del consumo de tokens de Claude Code y sus subagentes por modelo, día y tarea, en los hooks Stop y SessionEnd. Solo guarda números, modelo, día e ID de tarea, fuera de git. Ver «Consumo de tokens» en el [README en español](README.es.md).
+
+- Pestaña «Consumo» en la web, con tablas accesibles de tokens por modelo (entrada, salida, caché leída y caché escrita), por tarea y por día, y selector de periodo (7, 30, 90 días o todo). Nueva ruta de lectura `GET /api/projects/<proyecto>/usage?from&to`.
 
 ### Cambiado
 

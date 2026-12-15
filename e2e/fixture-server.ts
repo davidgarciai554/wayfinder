@@ -10,6 +10,7 @@ import { appendLog } from '../src/store/log.ts';
 import { createTask, logProgress, setStatus, updateTask } from '../src/store/tasks.ts';
 import { startServer } from '../src/server.ts';
 import { createError, discardError, noteError, resolveError } from '../src/store/error-records.ts';
+import { localDay } from '../src/store/time.ts';
 import { e2eGitOffFlag, e2eHome, e2eKeyFile, E2E_PORTS } from './paths.ts';
 
 const lang = process.env.WAYFINDER_LANG === 'en' ? 'en' : 'es';
@@ -150,6 +151,34 @@ const newerTask = (id: string, title: string, status: string) =>
   writeFileSync(join(formatTasks, `${id}-newer.md`), `---\nid: ${id}\ntitle: ${JSON.stringify(title)}\nstatus: ${status}\npriority: medium\norigin: user\ncreated: 2026-10-21T10:00:00+02:00\nupdated: 2026-10-21T10:00:00+02:00\nplan: ""\n---\n\nEscrita por una versión más nueva.\n`);
 newerTask('FOR-8', 'Pospuesta hasta diciembre', 'snoozed');
 newerTask('FOR-9', '<img src=x onerror=window.__xss=9>', 'review');
+
+// Usage (increment 2 of the token panel): synthetic lines, dated from today because the period
+// selector counts back from the day the page is opened. «demo-app» keeps no usage (empty state).
+createProject(E2E_HOME, { slug: 'consumo', name: 'consumo', idPrefix: 'CON', localPath: 'D:/consumo' });
+const working = createTask(E2E_HOME, 'consumo', { title: 'Tarea con consumo <img src=x onerror=window.__xss=10>' }, 'web', clock).task.id;
+setStatus(E2E_HOME, 'consumo', working, 'in-progress', 'mcp', { trivial: true, note: 'Prueba e2e.', clock });
+const finishedWork = createTask(E2E_HOME, 'consumo', { title: 'Tarea ya terminada' }, 'web', clock).task.id;
+setStatus(E2E_HOME, 'consumo', finishedWork, 'in-progress', 'mcp', { trivial: true, note: 'Prueba e2e.', clock });
+setStatus(E2E_HOME, 'consumo', finishedWork, 'done', 'mcp', { clock });
+const daysAgo = (n: number) => localDay(new Date(Date.now() - n * 86_400_000));
+const usageLine = (day: string, model: string, task: string | null, n: number, shared: string[] = []) =>
+  JSON.stringify({ v: 1, day, agent: 'claude', model, task, via: task ? 'focus' : shared.length ? 'shared' : 'none', shared, in: n, out: n * 20, cacheRead: n * 3000, cacheWrite: n * 150, messages: 1 });
+const usageRows = [
+  usageLine(daysAgo(0), 'claude-opus-5-5', working, 1234),
+  usageLine(daysAgo(0), 'claude-sonnet-5-5', working, 87),
+  usageLine(daysAgo(2), 'claude-opus-5-5', finishedWork, 300),
+  usageLine(daysAgo(2), 'claude-opus-5-5', null, 55, [working, finishedWork]),
+  usageLine(daysAgo(3), 'claude-haiku-4-5-20251001', null, 9),
+  usageLine(daysAgo(5), 'claude-sonnet-5-5', 'CON-9', 41),
+  usageLine(daysAgo(60), 'claude-opus-5-5', working, 700),
+  usageLine(daysAgo(120), 'claude-opus-5-5', finishedWork, 5_000_000),
+];
+const usageDir = join(E2E_HOME, 'projects', 'consumo', 'usage');
+mkdirSync(usageDir, { recursive: true });
+const byMonth = new Map<string, string[]>();
+for (const row of usageRows) byMonth.set(JSON.parse(row).day.slice(0, 7), [...(byMonth.get(JSON.parse(row).day.slice(0, 7)) ?? []), row]);
+for (const [month, rows] of byMonth) writeFileSync(join(usageDir, `${month}.jsonl`), `${rows.join('\n')}\n`);
+writeFileSync(join(usageDir, '.gitignore'), '*\n');
 
 // Real git, unless a spec switches it "off" with the flag file (git missing → 200 with a warning).
 rmSync(e2eGitOffFlag(lang), { force: true });
