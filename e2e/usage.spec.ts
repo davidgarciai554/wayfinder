@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { appendFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { e2eHome, E2E_PORTS, type E2ELang } from './paths.ts';
 import { localDay } from '../src/store/time.ts';
@@ -31,8 +31,8 @@ async function noHorizontalScroll(page: Page) {
   expect(scroll, 'no horizontal page scroll').toBeLessThanOrEqual(client);
 }
 
-/** The numbers of the Total row of a table, as text. */
-const totalOf = (page: Page, region: string) => page.locator(`[role="region"][aria-labelledby="usage-${region}"] tfoot td`).last().innerText();
+/** The Total cell of a table; assert it with web-first matchers so a repaint after a control change is awaited. */
+const totalOf = (page: Page, region: string) => page.locator(`[role="region"][aria-labelledby="usage-${region}"] tfoot td`).last();
 
 for (const lang of ['es', 'en'] as const) {
   const text = TEXT[lang];
@@ -72,9 +72,9 @@ for (const lang of ['es', 'en'] as const) {
 
     test('the totals agree across the three tables and the numbers use the language format', async ({ page }) => {
       await open(page);
-      const model = await totalOf(page, 'model');
-      expect(await totalOf(page, 'task')).toBe(model);
-      expect(await totalOf(page, 'day')).toBe(model);
+      const model = await totalOf(page, 'model').innerText();
+      await expect(totalOf(page, 'task')).toHaveText(model);
+      await expect(totalOf(page, 'day')).toHaveText(model);
       // Today: opus 1234 in; its row starts with the formatted figure.
       const row = page.getByRole('region', { name: text.byDay }).locator('tbody tr').filter({ hasText: localDay(new Date()) });
       await expect(row.locator('td').first()).toHaveText(nf.format(1234 + 87));
@@ -235,9 +235,9 @@ for (const lang of ['es', 'en'] as const) {
       await expect(page.locator('.usage-note')).toContainText(text.syncedNote);
       const model = page.getByRole('region', { name: text.byModel });
       await expect(model.locator('tbody th[scope="row"]')).toHaveText([`claude-opus-5-5 · ${text.claude}`, `claude-opus-5-5 · ${text.capy}`, `claude-sonnet-5-5 · ${text.capy}`]);
-      expect(await totalOf(page, 'model')).toBe(nf.format(1500));
-      expect(await totalOf(page, 'task')).toBe(nf.format(1500));
-      expect(await totalOf(page, 'day')).toBe(nf.format(1500));
+      await expect(totalOf(page, 'model')).toHaveText(nf.format(1500));
+      await expect(totalOf(page, 'task')).toHaveText(nf.format(1500));
+      await expect(totalOf(page, 'day')).toHaveText(nf.format(1500));
       await expect(page.locator('#usage-chart-summary')).toContainText(nf.format(1500));
 
       await source.selectOption({ label: text.capy });
@@ -245,14 +245,14 @@ for (const lang of ['es', 'en'] as const) {
       await expect(source).toBeFocused();
       await expect(model.locator('tbody th[scope="row"]')).toHaveText(['claude-opus-5-5', 'claude-sonnet-5-5']);
       await expect(page.locator('.usage-agent-tag')).toHaveCount(0);
-      expect(await totalOf(page, 'model')).toBe(nf.format(500));
+      await expect(totalOf(page, 'model')).toHaveText(nf.format(500));
       await expect(page.locator('#usage-chart-summary')).toContainText(text.capy);
       await expect(page.getByRole('region', { name: text.byTask }).locator('tbody tr.usage-task th').first()).toContainText('CAP-1');
 
       await page.reload();
       await expect(page.getByRole('combobox', { name: text.source })).toHaveValue('capy');
       await page.getByRole('combobox', { name: text.source }).selectOption({ label: text.claude });
-      expect(await totalOf(page, 'model')).toBe(nf.format(1000));
+      await expect(totalOf(page, 'model')).toHaveText(nf.format(1000));
       await expect(model.locator('tbody th[scope="row"]')).toHaveText(['claude-opus-5-5']);
     });
 
@@ -320,12 +320,17 @@ for (const lang of ['es', 'en'] as const) {
       await period.selectOption({ label: text.last90 });
       await period.focus();
       const dir = join(e2eHome(lang), 'projects', 'consumo', 'usage');
-      const month = readdirSync(dir).filter((n) => n.endsWith('.jsonl')).sort().at(-1)!;
+      const file = join(dir, readdirSync(dir).filter((n) => n.endsWith('.jsonl')).sort().at(-1)!);
+      const original = readFileSync(file);
       const today = localDay(new Date());
-      appendFileSync(join(dir, month), `${JSON.stringify({ v: 1, day: today, agent: 'claude', model: 'claude-live-test', task: null, via: 'none', shared: [], in: 1, out: 1, cacheRead: 1, cacheWrite: 1, messages: 1 })}\n`);
-      await expect(page.getByRole('region', { name: text.byModel }).getByText('claude-live-test')).toBeVisible({ timeout: 10_000 });
-      await expect(period).toHaveValue('90');
-      await expect(period).toBeFocused();
+      appendFileSync(file, `${JSON.stringify({ v: 1, day: today, agent: 'claude', model: 'claude-live-test', task: null, via: 'none', shared: [], in: 1, out: 1, cacheRead: 1, cacheWrite: 1, messages: 1 })}\n`);
+      try {
+        await expect(page.getByRole('region', { name: text.byModel }).getByText('claude-live-test')).toBeVisible({ timeout: 10_000 });
+        await expect(period).toHaveValue('90');
+        await expect(period).toBeFocused();
+      } finally {
+        writeFileSync(file, original);
+      }
     });
   });
 }
