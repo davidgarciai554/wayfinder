@@ -752,6 +752,31 @@ test('WAY-16: wf_list filters by priority and title text, combined with status, 
   assert.doesNotMatch((await call('wf_list', { status: ['todo'], query: 'Bulk 20' })).text, /more tasks/);
 });
 
+test('WAY-42: wf_list ready lists only tasks ready to start, by priority then ID, and rejects status', { timeout: 60_000 }, async (t) => {
+  const env = makeEnv(t);
+  const { call } = await connect(env);
+  await registerWithOrder(env, call);
+  await call('wf_create', { title: 'Propuesta sin aprobar', priority: 'high' });
+  const dir = join(env.home, 'projects', 'my-app', 'tasks');
+  const todo = (n: number, title: string, priority: string, extra = '') =>
+    writeFileSync(join(dir, `MYA-${n}-t.md`), `---\nid: MYA-${n}\ntitle: ${title}\nstatus: todo\npriority: ${priority}\norigin: user\n${extra}---\n`);
+  todo(2, 'Base', 'low');
+  todo(3, 'Espera a la base', 'high', 'depends_on:\n  - MYA-2\n');
+  todo(4, 'Libre alta', 'high', 'tags:\n  - web\n');
+  todo(5, 'Libre media', 'medium');
+  const before = (await call('wf_list')).text;
+  const ids = async (args: Record<string, unknown>) => [...(await call('wf_list', args)).text.matchAll(/^(MYA-\d+) /gm)].map((m) => m[1]);
+  assert.deepEqual(await ids({ ready: true }), ['MYA-4', 'MYA-5', 'MYA-2']);
+  assert.deepEqual(await ids({ ready: true, priority: ['low'] }), ['MYA-2']);
+  assert.deepEqual(await ids({ ready: true, tag: ['web'] }), ['MYA-4']);
+  assert.deepEqual(await ids({ ready: true, query: 'media' }), ['MYA-5']);
+  assert.equal((await call('wf_list', { ready: true, status: ['todo'] })).isError, true);
+  assert.match((await call('wf_list', { ready: true, query: 'inexistente' })).text, /^There are no tasks ready to start\.$/);
+  // ready omitted or false: the same output as before.
+  assert.equal((await call('wf_list')).text, before);
+  assert.equal((await call('wf_list', { ready: false })).text, before);
+});
+
 test('WAY-23: wf_list marks only the task whose file was edited outside Wayfinder', { timeout: 60_000 }, async (t) => {
   const env = makeEnv(t);
   const { call } = await connect(env);

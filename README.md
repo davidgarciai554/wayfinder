@@ -204,7 +204,7 @@ When something fails (build, tests, analysis, runtime or unexpected behaviour), 
 
 ### Listing tasks
 
-`wf_list` lists up to 200 tasks; by default, those to do, in progress and proposed. It filters by status (`status`), priority (`priority`: `low`, `medium`, `high`), tag (`tag`: tasks with any of the requested tags) and title text (`query`: literal, case-insensitive); filters combine. If there are more matches, it ends with "… and N more tasks".
+`wf_list` lists up to 200 tasks; by default, those to do, in progress and proposed. It filters by status (`status`), priority (`priority`: `low`, `medium`, `high`), tag (`tag`: tasks with any of the requested tags) and title text (`query`: literal, case-insensitive); filters combine. With `ready: true` it lists only the tasks **ready to start** (in `todo`, not blocked by hand and with every dependency in `done`; an unreadable dependency prevents it, a missing one does not), highest priority first and then the oldest; it already implies `status` `todo`, so it does not combine with `status`. On the web, the "Only ready to start" checkbox does the same and is kept per project. If there are more matches, it ends with "… and N more tasks".
 
 ### Tags
 

@@ -578,6 +578,18 @@ test('WAY-15: tasks carry their dependencies with title and status; a missing on
   assert.deepEqual(detail.dependsOn, [{ id: base, status: 'todo', title: 'Base' }, { id: 'WF-99', status: null, title: null }]);
 });
 
+test('WAY-42: tasks carry ready in the list and the detail', async (t) => {
+  const { home, port } = await writer(t);
+  const base = createTask(home, 'demo', { title: 'Base' }, 'web').task.id;
+  const waiting = createTask(home, 'demo', { title: 'Espera' }, 'web').task.id;
+  updateTask(home, 'demo', waiting, { depends_on: [base] });
+  const list = JSON.parse((await get(port, '/api/projects/demo/tasks')).body).tasks;
+  assert.equal(list.find((x: { id: string }) => x.id === base).ready, true);
+  assert.equal(list.find((x: { id: string }) => x.id === waiting).ready, false);
+  assert.equal(JSON.parse((await get(port, `/api/projects/demo/tasks/${waiting}`)).body).ready, false);
+  assert.equal(JSON.parse((await get(port, `/api/projects/demo/tasks/${base}`)).body).ready, true);
+});
+
 test('WAY-14: tasks carry their tags in the list and the detail; the web create form takes none', async (t) => {
   const { home, port } = await writer(t);
   const tagged = createTask(home, 'demo', { title: 'Con etiquetas', tags: ['web', 'docs'] }, 'web').task.id;

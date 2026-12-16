@@ -541,17 +541,24 @@ async function renderBoard() {
   const filterKey = `tagFilter.${view.slug}`;
   const stored = readTextPref(filterKey);
   const tagFilter = stored && labels.includes(stored) ? stored : '';
+  const idNumber = (id) => Number(id.split('-')[1]) || 0;
   const setTagFilter = (value, focus) => { writePref(filterKey, value); render({ keepFocus: true, focus }); };
-  const visible = tagFilter ? data.tasks.filter((x) => (x.tags ?? []).includes(tagFilter)) : data.tasks;
+  // WAY-42: only the tasks ready to start (the server decides which), shown in the todo column.
+  const readyOnly = readPref(`readyFilter.${view.slug}`, false);
+  const setReadyOnly = (value) => { writePref(`readyFilter.${view.slug}`, value); render({ keepFocus: true, focus: 'ready-filter' }); };
+  const clearFilters = () => { writePref(filterKey, ''); writePref(`readyFilter.${view.slug}`, false); render({ keepFocus: true, focus: 'ready-filter' }); };
+  const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+  const byPriority = (a, b) => (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1) || idNumber(a.id) - idNumber(b.id);
+  const tagged = tagFilter ? data.tasks.filter((x) => (x.tags ?? []).includes(tagFilter)) : data.tasks;
+  const visible = readyOnly ? tagged.filter((x) => x.ready) : tagged;
   const byStatus = (s) => visible.filter((x) => x.status === s);
   // Most recent first; equal timestamps fall back to the higher ID (created later).
-  const idNumber = (id) => Number(id.split('-')[1]) || 0;
   const recentFirst = (a, b) => (b.updated || '').localeCompare(a.updated || '') || idNumber(b.id) - idNumber(a.id);
   const done = byStatus('done').sort(recentFirst);
   const doneShown = showAllDone ? done : done.slice(0, DONE_LIMIT);
   const selectedId = view.page === 'task' ? view.id : null;
 
-  const columns = [
+  const columns = readyOnly ? [column('todo', t('web.column.todo'), byStatus('todo').sort(byPriority), selectedId)] : [
     column('proposed', t('web.column.proposed'), byStatus('proposed'), selectedId),
     column('todo', t('web.column.todo'), byStatus('todo'), selectedId),
     column('in-progress', t('web.column.in-progress'), byStatus('in-progress'), selectedId),
@@ -561,10 +568,10 @@ async function renderBoard() {
         : null,
       done.length),
   ];
-  if (showDiscarded) columns.push(column('discarded', t('web.column.discarded'), byStatus('discarded').sort(recentFirst), selectedId));
+  if (showDiscarded && !readyOnly) columns.push(column('discarded', t('web.column.discarded'), byStatus('discarded').sort(recentFirst), selectedId));
   // WAY-24: a status written by a newer version gets no column of its own (that would be false):
   // they go together at the end, read only, each with its literal status as text.
-  const others = visible.filter((x) => !isKnownStatus(x.status)).sort(recentFirst);
+  const others = readyOnly ? [] : visible.filter((x) => !isKnownStatus(x.status)).sort(recentFirst);
 
   // Jump links for the stacked (compact) layout. They move focus instead of changing the hash,
   // which belongs to the router.
@@ -576,7 +583,7 @@ async function renderBoard() {
   };
   const totals = { proposed: byStatus('proposed').length, todo: byStatus('todo').length, 'in-progress': byStatus('in-progress').length, done: done.length };
   const jump = el('nav', { class: 'jump', 'aria-label': t('web.jumpTo') },
-    STATUS_ORDER.map((s) => el('a', { href: `#column-${s}`, onclick: (e) => jumpTo(e, s), text: `${t(`web.column.${s}`)} (${totals[s]})` })),
+    STATUS_ORDER.filter((s) => !readyOnly || s === 'todo').map((s) => el('a', { href: `#column-${s}`, onclick: (e) => jumpTo(e, s), text: `${t(`web.column.${s}`)} (${totals[s]})` })),
   );
 
   const unreadable = data.unreadable.length
@@ -590,6 +597,11 @@ async function renderBoard() {
     t('web.showDiscarded'),
   );
 
+  const readyToggle = el('label', { class: 'checkbox' },
+    el('input', { type: 'checkbox', id: 'ready-filter', checked: readyOnly, 'data-focus': 'ready-filter', onchange: (e) => setReadyOnly(e.target.checked) }),
+    t('web.readyFilter.label'),
+  );
+
   // Native <select>: keyboard, focus and an accessible name without custom code.
   const filter = labels.length
     ? el('span', { class: 'field-inline' },
@@ -600,11 +612,15 @@ async function renderBoard() {
           labels.map((tag) => el('option', { value: tag, selected: tag === tagFilter, text: tag }))))
     : null;
   // The active filter is said in text, not only by the select: the columns show fewer tasks.
-  const filtering = tagFilter
+  // Hidden discarded tasks are not counted: the number matches what the columns can show.
+  const shownCount = visible.filter((x) => (showDiscarded && !readyOnly) || x.status !== 'discarded').length;
+  const filtering = tagFilter || readyOnly
     ? el('p', { class: 'info filter-note', role: 'status' },
-        // Hidden discarded tasks are not counted: the number matches what the columns can show.
-        el('span', { text: t('web.tagFilter.active', { tag: tagFilter, n: visible.filter((x) => showDiscarded || x.status !== 'discarded').length }) }),
-        el('button', { type: 'button', class: 'button', 'data-focus': 'tag-filter-clear', text: t('web.tagFilter.clear'), onclick: () => setTagFilter('', 'tag-filter') }))
+        el('span', { text: readyOnly
+          ? t(tagFilter ? 'web.readyFilter.activeTag' : 'web.readyFilter.active', { tag: tagFilter, n: shownCount })
+          : t('web.tagFilter.active', { tag: tagFilter, n: shownCount }) }),
+        el('button', { type: 'button', class: 'button', 'data-focus': 'tag-filter-clear', text: t(readyOnly && tagFilter ? 'web.readyFilter.clearAll' : 'web.tagFilter.clear'),
+          onclick: () => (readyOnly ? (tagFilter ? clearFilters() : setReadyOnly(false)) : setTagFilter('', 'tag-filter')) }))
     : null;
 
   const boardArea = el('div', { class: 'board-area' },
@@ -615,6 +631,7 @@ async function renderBoard() {
       ),
       el('div', { class: 'toolbar' },
         filter,
+        readyToggle,
         toggle,
         canWrite ? el('button', { type: 'button', class: 'button button-primary', 'data-focus': 'new-task', text: t('web.newTask'), onclick: (e) => openCreate(e.currentTarget) }) : null,
       ),

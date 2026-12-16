@@ -4,6 +4,12 @@ Los cambios de Wayfinder que nota quien lo usa, agrupados por tema. El formato s
 
 La 1.0.0 es la primera versión publicada y etiquetada; las copias anteriores se distribuyeron con el número `0.1.0`. Entre paréntesis va la tarea de Wayfinder de cada cambio.
 
+## [Sin publicar]
+
+### Añadido
+
+- Filtro «lista para empezar»: `wf_list` con `ready: true` y la casilla «Solo listas para empezar» del tablero muestran solo las tareas en `todo`, sin bloqueo manual y con todas sus dependencias hechas, ordenadas por prioridad y antigüedad. Una dependencia ilegible la impide; una inexistente no. Solo lee, sin cambios de formato (WAY-42).
+
 ## [1.2.0] - 2026-12-16
 
 ### Añadido

@@ -7741,6 +7741,8 @@ var es_default = {
   "mcp.flag.unknownStatus": "estado desconocido para esta versi\xF3n: solo lectura, y puede no estar aprobada",
   "mcp.noTasks": "No hay tareas con esos filtros.",
   "mcp.list.more": "\u2026 y {count} tareas m\xE1s; acota con los filtros status, priority o query.",
+  "mcp.list.readyWithStatus": "ready ya implica status todo; quita status.",
+  "mcp.list.noReady": "No hay tareas listas para empezar.",
   "mcp.unreadable": "ilegible: {file} ({reason})",
   "mcp.review.signals": "Se\xF1ales de riesgo detectadas por Wayfinder: {signals}. Si la persona quiere aprobarla, tendr\xE1 que repetir la orden despu\xE9s de tu aviso.",
   "mcp.review.noSignals": "Wayfinder no ha detectado se\xF1ales autom\xE1ticas. Aun as\xED, analiza el contenido t\xFA mismo.",
@@ -7983,6 +7985,10 @@ var es_default = {
   "web.tagFilter.all": "Todas",
   "web.tagFilter.active": "Filtro activo: etiqueta \xAB{tag}\xBB. Tareas visibles: {n}.",
   "web.tagFilter.clear": "Quitar filtro",
+  "web.readyFilter.clearAll": "Quitar filtros",
+  "web.readyFilter.activeTag": "Filtros activos: listas para empezar y etiqueta \xAB{tag}\xBB. Tareas visibles: {n}.",
+  "web.readyFilter.active": "Filtro activo: listas para empezar. Tareas visibles: {n}.",
+  "web.readyFilter.label": "Solo listas para empezar",
   "web.jumpTo": "Ir a columna",
   "web.unreadable": "Tareas ilegibles: {n}",
   "web.prefix": "prefijo",
@@ -8212,6 +8218,8 @@ var en_default = {
   "mcp.flag.unknownStatus": "status unknown to this version: read only, and it may not be approved",
   "mcp.noTasks": "There are no tasks matching those filters.",
   "mcp.list.more": "\u2026 and {count} more tasks; narrow them with the status, priority or query filters.",
+  "mcp.list.readyWithStatus": "ready already implies status todo; remove status.",
+  "mcp.list.noReady": "There are no tasks ready to start.",
   "mcp.unreadable": "unreadable: {file} ({reason})",
   "mcp.review.signals": "Risk signals detected by Wayfinder: {signals}. If the person wants to approve it, they must repeat the order after your warning.",
   "mcp.review.noSignals": "Wayfinder found no automatic signals. Still, analyse the content yourself.",
@@ -8449,6 +8457,10 @@ Give it to the person once as a clickable link (for example "[Open Wayfinder on 
   "web.tagFilter.all": "All",
   "web.tagFilter.active": 'Filter on: tag "{tag}". Tasks shown: {n}.',
   "web.tagFilter.clear": "Clear filter",
+  "web.readyFilter.clearAll": "Clear filters",
+  "web.readyFilter.activeTag": 'Active filters: ready to start and tag "{tag}". Visible tasks: {n}.',
+  "web.readyFilter.active": "Active filter: ready to start. Visible tasks: {n}.",
+  "web.readyFilter.label": "Only ready to start",
   "web.jumpTo": "Jump to column",
   "web.unreadable": "Unreadable tasks: {n}",
   "web.prefix": "prefix",
@@ -14907,6 +14919,21 @@ function dependencyStates(task, byId) {
 function isBlocking(dep) {
   return dep.status !== null && dep.status !== "done";
 }
+function isReady(task, byId, unreadable) {
+  if (task.status !== "todo" || task.blocked) return false;
+  if (dependencyStates(task, byId).some(isBlocking)) return false;
+  return !task.dependsOn.some((id) => {
+    if (byId.has(id)) return false;
+    return unreadable.some((u) => {
+      const name = u.file.slice(u.file.lastIndexOf("/") + 1);
+      return name === `${id}.md` || name.startsWith(`${id}-`);
+    });
+  });
+}
+var PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+function compareReady(a, b) {
+  return (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1) || Number(a.id.split("-")[1]) - Number(b.id.split("-")[1]);
+}
 function validateDependencyList(id, raw) {
   if (raw.length > MAX_DEPENDENCIES) throw new WayfinderError("store.dependencyTooMany", { max: MAX_DEPENDENCIES });
   const seen = /* @__PURE__ */ new Set();
@@ -16034,8 +16061,11 @@ function usageAgent(query) {
 function errorMeta(error62) {
   return { id: error62.id, title: error62.title, status: error62.status, kind: error62.kind, task: error62.task, created: error62.created, updated: error62.updated };
 }
-function taskMeta(home, task, byId, outside) {
-  const tasks = byId ?? (task.dependsOn.length ? new Map(listTasks(home, task.file.split("/")[1]).tasks.map((t2) => [t2.id, t2])) : /* @__PURE__ */ new Map());
+function taskMeta(home, task, byId, outside, unreadable) {
+  const needsList = !byId || !unreadable;
+  const read = needsList && task.dependsOn.length ? listTasks(home, task.file.split("/")[1]) : null;
+  const tasks = byId ?? new Map((read?.tasks ?? []).map((t2) => [t2.id, t2]));
+  const unreadableFiles = unreadable ?? read?.unreadable ?? [];
   return {
     id: task.id,
     title: task.title,
@@ -16055,7 +16085,9 @@ function taskMeta(home, task, byId, outside) {
     /** WAY-14: labels matching TAG_RE; the board shows them as text and filters by them. */
     tags: task.tags,
     /** WAY-13: why the task is blocked, one clean line, or null. The page inserts it as text only. */
-    blocked: task.blocked || null
+    blocked: task.blocked || null,
+    /** WAY-42: todo, not blocked and every dependency done (see isReady). */
+    ready: isReady(task, tasks, unreadableFiles)
   };
 }
 function webDir() {
@@ -16166,7 +16198,7 @@ function startServer(options) {
       const byId = new Map(tasks.map((t2) => [t2.id, t2]));
       const outside = modifiedOutsideAmong(home, `projects/${slug}/tasks`, tasks.map((t2) => t2.file));
       return json2(res, 200, {
-        tasks: tasks.map((x) => taskMeta(home, x, byId, outside)),
+        tasks: tasks.map((x) => taskMeta(home, x, byId, outside, unreadable)),
         unreadable: unreadable.map((u) => ({ file: u.file, reason: translateReason(lang, u.reason) }))
       });
     }
@@ -51294,27 +51326,30 @@ ${tr(configured ? "mcp.web.invalidWebHost" : "mcp.web.noWebHost")}`;
   server.registerTool(
     "wf_list",
     {
-      description: 'List the tasks of the project, up to 200. By default: todo, in-progress and proposed (proposed ideas are NOT approved). Filters, combined: status, priority (low, medium, high), tag (tasks with any of these tags, shown as #tag) and query (literal text in the title, case-insensitive). A task blocked with wf_log shows "blocked: reason"; one waiting for another task shows "blocked by ID". A task whose status this version does not know (written by a newer one) is always listed, whatever the status filter, and is read only.',
+      description: 'List the tasks of the project, up to 200. By default: todo, in-progress and proposed (proposed ideas are NOT approved). Filters, combined: status, priority (low, medium, high), tag (tasks with any of these tags, shown as #tag) and query (literal text in the title, case-insensitive). A task blocked with wf_log shows "blocked: reason"; one waiting for another task shows "blocked by ID". A task whose status this version does not know (written by a newer one) is always listed, whatever the status filter, and is read only. ready: true lists only the tasks ready to start (todo, not blocked, every dependency done), highest priority first and then oldest; it already implies status todo, so it cannot be combined with status, and it hides unknown-status tasks. A ready todo still needs an approved plan (or trivial) before work starts.',
       inputSchema: external_exports.object({
         project,
         status: external_exports.array(external_exports.enum(STATUSES)).optional(),
         priority: external_exports.array(external_exports.enum(PRIORITIES)).optional(),
         tag: external_exports.array(external_exports.string().max(30)).max(10).optional(),
-        query: external_exports.string().min(1).max(100).optional()
+        query: external_exports.string().min(1).max(100).optional(),
+        ready: external_exports.boolean().optional()
       })
     },
     async (args) => run(() => {
       const { project: p } = resolved(args.project);
+      if (args.ready && args.status) throw new WayfinderError("mcp.list.readyWithStatus", {});
       const wanted = new Set(args.status ?? ["in-progress", "todo", "proposed"]);
       const priorities = args.priority?.length ? new Set(args.priority) : null;
       const tags = args.tag?.length ? new Set(args.tag) : null;
       const needle = args.query?.toLowerCase();
       const { tasks, unreadable } = listTasks(home, p.slug);
-      const matching = tasks.filter((x) => !isStatus(x.status) || wanted.has(x.status)).filter((x) => !priorities || priorities.has(x.priority)).filter((x) => !tags || x.tags.some((tag) => tags.has(tag))).filter((x) => !needle || x.title.toLowerCase().includes(needle));
-      const shown = matching.slice(0, MAX_TASK_LIST);
       const byId = new Map(tasks.map((t2) => [t2.id, t2]));
+      const matching = tasks.filter((x) => args.ready ? isReady(x, byId, unreadable) : !isStatus(x.status) || wanted.has(x.status)).filter((x) => !priorities || priorities.has(x.priority)).filter((x) => !tags || x.tags.some((tag) => tags.has(tag))).filter((x) => !needle || x.title.toLowerCase().includes(needle));
+      if (args.ready) matching.sort(compareReady);
+      const shown = matching.slice(0, MAX_TASK_LIST);
       const outside = modifiedOutsideAmong(home, `projects/${p.slug}/tasks`, shown.map((x) => x.file));
-      const lines = shown.length ? [UNTRUSTED_TASKS, neutralize(shown.map((x) => line(x, byId, outside)).join("\n")), UNTRUSTED_CLOSE] : [tr("mcp.noTasks")];
+      const lines = shown.length ? [UNTRUSTED_TASKS, neutralize(shown.map((x) => line(x, byId, outside)).join("\n")), UNTRUSTED_CLOSE] : [tr(args.ready ? "mcp.list.noReady" : "mcp.noTasks")];
       if (matching.length > shown.length) lines.push(tr("mcp.list.more", { count: matching.length - shown.length }));
       if (unreadable.length) {
         const rows = unreadable.map((u) => tr("mcp.unreadable", { file: u.file, reason: flatten(u.reason, 120) }));

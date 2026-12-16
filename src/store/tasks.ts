@@ -346,6 +346,31 @@ export function isBlocking(dep: DependencyState): boolean {
   return dep.status !== null && dep.status !== 'done';
 }
 
+/**
+ * WAY-42: ready to start = todo, not blocked by hand, every existing dependency done and no
+ * unreadable dependency (fail closed). A dependency counts as unreadable when an unreadable file
+ * is named `<ID>.md` or starts with `<ID>-`; a file renamed by hand is taken for a missing task
+ * (evolve by reading the id from the frontmatter if that becomes common).
+ */
+export function isReady(task: Task, byId: ReadonlyMap<string, Task>, unreadable: readonly Unreadable[]): boolean {
+  if (task.status !== 'todo' || task.blocked) return false;
+  if (dependencyStates(task, byId).some(isBlocking)) return false;
+  return !task.dependsOn.some((id) => {
+    if (byId.has(id)) return false;
+    return unreadable.some((u) => {
+      const name = u.file.slice(u.file.lastIndexOf('/') + 1);
+      return name === `${id}.md` || name.startsWith(`${id}-`);
+    });
+  });
+}
+
+const PRIORITY_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
+
+/** WAY-42: priority high → low, then the oldest ID first. */
+export function compareReady(a: Task, b: Task): number {
+  return (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1) || Number(a.id.split('-')[1]) - Number(b.id.split('-')[1]);
+}
+
 function validateDependencyList(id: string, raw: string[]): string[] {
   if (raw.length > MAX_DEPENDENCIES) throw new WayfinderError('store.dependencyTooMany', { max: MAX_DEPENDENCIES });
   const seen = new Set<string>();
