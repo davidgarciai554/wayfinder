@@ -58,7 +58,7 @@ You can change them later with `/plugin` or with `claude plugin configure wayfin
 
 Wayfinder also works in OpenAI's Codex CLI (WAY-7). It is a preview: installing the plugin and recording the chat orders were checked with Codex CLI 0.172.0 on Windows 11, using temporary folders. The full flow is still being tested by hand ([docs/prueba-codex.md](docs/prueba-codex.md), in Spanish).
 
-Codex does not expand variables in a plugin's MCP configuration, so here the plugin calls the global `wayfinder` command for both the MCP server and the hooks. Install it first. The protection of `apply_patch` described below needs the first npm version published after 1.0.0.
+Codex does not expand variables in a plugin's MCP configuration, so here the plugin calls the global `wayfinder` command for both the MCP server and the hooks. Install it first. The protection of `apply_patch` described below needs version 1.1.0.
 
 ```powershell
 npm install -g @chinorris/wayfinder

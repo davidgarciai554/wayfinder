@@ -10,7 +10,7 @@ Duración aproximada: 30–45 minutos. Gasta algunas peticiones de tu cuenta de 
 - **Node.js 22 o posterior** (`node --version`) y **npm**.
 - **git** (`git --version`).
 - **Codex CLI 0.172.0 o posterior** (`codex --version`), con una cuenta con la que puedas iniciar sesión, de ChatGPT o con clave de API. Se ha probado con 0.172.0.
-- Conexión a Internet, para clonar el repositorio e instalar las dependencias.
+- Conexión a Internet, para instalar el paquete de npm y el plugin.
 
 Usa **la misma ventana de PowerShell** de principio a fin: las variables de entorno del paso 2 solo existen en esa ventana.
 
@@ -28,27 +28,23 @@ codex login
 
 `codex login` guarda la sesión en `$P\codex`, no en tu `~/.codex`. Lo borrarás en el paso 7.
 
-## 3. Instalar el comando `wayfinder` de esta rama
+## 3. Instalar el comando `wayfinder` 1.1.0
 
-El plugin de Codex llama al comando `wayfinder`. Hay que instalar el de la rama `feat/way-7-codex`, no el 1.0.0 de npm, que no protege `apply_patch`. Se instala en una carpeta temporal, sin tocar tu npm global:
+El plugin de Codex llama al comando `wayfinder`. Hay que instalar la 1.1.0 de npm, la primera que incluye Codex y protege `apply_patch`. Se instala en una carpeta temporal, sin tocar tu npm global:
 
 ```powershell
-git clone --branch feat/way-7-codex https://github.com/davidgarciai554/wayfinder.git "$P\src"
-Set-Location "$P\src"
-npm ci
-npm pack --pack-destination $P
-npm install -g --prefix "$P\npm" (Get-Item "$P\chinorris-wayfinder-*.tgz").FullName
+npm install -g --prefix "$P\npm" @chinorris/wayfinder@1.1.0
 $env:PATH = "$P\npm;$env:PATH"
 (Get-Command wayfinder).Source        # debe estar dentro de $P\npm
-git rev-parse --short HEAD            # anótalo para el resultado
+wayfinder --version                   # debe mostrar 1.1.0
 ```
 
-`wayfinder --version` muestra `1.0.0` porque la versión todavía no ha cambiado. Lo que importa es que `Get-Command` apunte a `$P\npm`. Los avisos de `allow-scripts` de npm se pueden ignorar.
+Los avisos de `allow-scripts` de npm se pueden ignorar.
 
-## 4. Instalar el plugin en Codex desde la rama
+## 4. Instalar el plugin en Codex desde main
 
 ```powershell
-codex plugin marketplace add davidgarciai554/wayfinder --ref feat/way-7-codex
+codex plugin marketplace add davidgarciai554/wayfinder --ref main
 codex plugin add wayfinder@wayfinder
 codex plugin list      # wayfinder@wayfinder: installed, enabled
 codex mcp list         # wayfinder   wayfinder   mcp   WAYFINDER_HOME=*****, ...
@@ -107,7 +103,7 @@ Cierra después la ventana de PowerShell. Tu `~/.codex`, tu npm global y tu `~/.
 ## 8. Qué enviar a Chidev
 
 1. La tabla de casos (1 a 13) con OK o FALLO y una frase de lo que viste en cada uno.
-2. Versiones: `codex --version`, `node --version`, la versión de Windows (`winver`) y el commit del paso 3.
+2. Versiones: `codex --version`, `node --version`, la versión de Windows (`winver`) y `wayfinder --version` (paso 3).
 3. La salida de `codex plugin list` y `codex mcp list` del paso 4.
 4. Capturas de pantalla de los casos que fallen y de los casos 11 y 12 (la denegación).
 5. Un zip de `$P\datos`. Solo contiene los datos inventados de la prueba; revísalo antes de enviarlo, y **no** envíes `$P\codex`, que contiene tu sesión de Codex.
