@@ -51654,7 +51654,7 @@ async function runMcp(version2, baseEnv = process.env) {
 }
 
 // src/cli.ts
-var VERSION = true ? "1.1.0" : "0.0.0-dev";
+var VERSION = true ? "1.2.0" : "0.0.0-dev";
 var COMMANDS = ["init", "mcp", "serve", "hook", "usage"];
 var defaultIo = {
   out: (text2) => process.stdout.write(`${text2}
