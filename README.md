@@ -275,6 +275,25 @@ When each reply ends (Stop hook) and when the session closes (SessionEnd hook), 
 - **What is stored:** only integers, the model name, the day and the task ID, in `projects\<project>\usage\YYYY-MM.jsonl`, outside git. Never the text of the messages, paths or session IDs. How far each transcript has been read is kept in `.state\`.
 - **Limits:** usage counts from the version that includes it; earlier sessions are not imported. Codex and other agents are not counted. If a session is cut without SessionEnd, the last part is picked up when it resumes. With data from a newer format nothing is recorded.
 
+
+#### Capy usage
+
+Wayfinder can also show the tokens spent by the Capy threads of a project (the cloud agent where Captains and crews work) in the same tab. It is the only part of Wayfinder that talks to the network: when you run the command below it asks `https://api.capy.ai` for the hourly usage series of one Capy project. Nothing runs by itself and the web board never calls Capy.
+
+1. In Capy, create an API key for a **service user** with the `read_only` role limited to the project you want to follow. Do not use a personal key.
+2. Put it in the environment, never in a file. In PowerShell, for the current window: `$env:CAPY_API_KEY = "capy_..."`; to keep it, `setx CAPY_API_KEY "capy_..."` and open a new terminal.
+3. Sync (the first time say which Capy project is this one, by its code or id; it is remembered in `PROJECT.md` as `capyProject`):
+
+```powershell
+wayfinder usage sync-capy --project <project> --capy-project <Capy code>
+wayfinder usage sync-capy --project <project>
+```
+
+- **What is read:** the last 35 days by default (`--from YYYY-MM-DD` goes further back), model usage only (not reviews, machines or images), tokens only (`in` is the uncached input, like Claude Code's: Capy's API counts the cache inside its input total, so Wayfinder subtracts it; Capy's API does not report reasoning tokens, so they are not shown). The window is rewritten each time, so repeating the command never counts twice and recent days that Capy corrects are updated.
+- **Tasks:** a thread counts for a task when its title names it («Plan (WAY-7)»). Several tasks in the title count as shared; none, as «No task». Put «(WAY-n)» in the title of each crew thread to get a per-task view. The title is only read, never stored.
+- **What is stored:** the same numbers as for Claude Code (model, day, task, tokens) in `projects\<project>\usage\capy\YYYY-MM.jsonl`, outside git, plus the date of the last sync in `.state\`. No thread ids, titles or money. Model names lose the provider prefix (`anthropic/claude-opus-5-5` is `claude-opus-5-5`).
+- **The key:** read from `CAPY_API_KEY` only while the command runs. It is never written to the data folder, to the logs or to error messages, and the host is fixed. If the sync fails for any reason (key, network, rate limit, Capy unavailable), nothing is written.
+- **In the tab:** a «Source» selector (All, Claude Code, Capy) next to the period; with «All» each row says in words where it comes from. The figures are the ones Capy's usage API reports, as of the last sync.
 ## Web board
 
 Write in the chat **"open Wayfinder"** (or «abre Wayfinder»). As with registering, it has to be that phrase, written by you: a "yes" is not enough.

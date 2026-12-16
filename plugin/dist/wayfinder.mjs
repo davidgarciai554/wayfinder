@@ -7622,6 +7622,7 @@ var es_default = {
   "cli.cmd.mcp": "mcp     Arranca el servidor MCP por stdio",
   "cli.cmd.serve": "serve   Arranca la web local",
   "cli.cmd.hook": "hook    Ejecuta un hook del plugin de Claude Code",
+  "cli.cmd.usage": "usage   Sincroniza el consumo de Capy: usage sync-capy --project <proyecto>",
   "cli.options": "Opciones: --help, --version",
   "cli.unknownCommand": "Comando desconocido: \xAB{command}\xBB. Ejecuta \xABwayfinder --help\xBB para ver los comandos disponibles.",
   "cli.notImplemented": "El comando \xAB{command}\xBB todav\xEDa no est\xE1 disponible en esta versi\xF3n.",
@@ -7866,17 +7867,40 @@ var es_default = {
   "web.errors.meta.files": "Archivos",
   "web.errors.inTask": "Errores ({n})",
   "store.invalidUsageRange": "Periodo de consumo no v\xE1lido: from y to deben ser d\xEDas reales AAAA-MM-DD, from no puede ser posterior a to y el rango admite como mucho {max} d\xEDas.",
+  "cli.usageSync.usage": "Uso: wayfinder usage sync-capy --project <proyecto> [--capy-project <c\xF3digo|id>] [--from AAAA-MM-DD]",
+  "cli.usageSync.done": "Consumo de Capy sincronizado: {lines} l\xEDneas entre {from} y {to}.",
+  "cli.usageSync.discarded": "{count} filas de Capy descartadas por tener valores no v\xE1lidos.",
+  "capy.noKey": "Falta CAPY_API_KEY o no tiene la forma de una clave de Capy (capy_ y 43 caracteres). Crea en Capy un service user de solo lectura (read_only) limitado a tu proyecto y define la clave solo en el entorno; en Windows: setx CAPY_API_KEY <clave> y abre otra terminal. Wayfinder nunca la guarda.",
+  "capy.projectRequired": "El proyecto {slug} a\xFAn no tiene un proyecto de Capy asociado. Ind\xEDcalo esta vez con --capy-project <c\xF3digo>; despu\xE9s se recuerda.",
+  "capy.invalidProject": "El proyecto de Capy debe ser un c\xF3digo o un id (letras, n\xFAmeros, punto, guion y guion bajo).",
+  "capy.invalidFrom": "--from debe ser un d\xEDa real AAAA-MM-DD que no sea futuro (recibido: {value}).",
+  "capy.projectNotFound": "La clave no ve ning\xFAn proyecto de Capy con c\xF3digo o id \xAB{value}\xBB.",
+  "capy.unauthorized": "Capy rechaz\xF3 la clave (401/403): comprueba que es v\xE1lida y que su service user tiene acceso al proyecto. No se ha escrito nada.",
+  "capy.unavailable": "El consumo de Capy no est\xE1 disponible ahora; reintenta m\xE1s tarde. No se ha escrito nada.",
+  "capy.rateLimited": "Capy limit\xF3 las peticiones (429) incluso tras reintentar; reintenta m\xE1s tarde. No se ha escrito nada.",
+  "capy.badRequest": "Capy rechaz\xF3 la petici\xF3n (400, {tag}). No se ha escrito nada.",
+  "capy.network": "No se pudo hablar con Capy (red ca\xEDda o sin respuesta en 30 s). No se ha escrito nada.",
+  "capy.http": "Capy respondi\xF3 con el estado HTTP {status}. No se ha escrito nada.",
+  "capy.badResponse": "La respuesta de Capy no tiene la forma esperada. No se ha escrito nada.",
+  "capy.tooManyPages": "La sincronizaci\xF3n necesita m\xE1s de {max} peticiones: usa un --from m\xE1s reciente. No se ha escrito nada.",
+  "store.invalidUsageAgent": "Origen de consumo no v\xE1lido: usa all, claude o capy.",
+  "web.usage.agent": "Origen",
+  "web.usage.agent.all": "Todos",
+  "web.usage.agent.claude": "Claude Code",
+  "web.usage.agent.capy": "Capy",
+  "web.usage.noteCapy": "Capy: sincronizado el {date}. Para actualizar: wayfinder usage sync-capy --project {slug}",
+  "web.usage.noteNoCapy": "Capy: a\xFAn no hay datos sincronizados. Para traerlos, define CAPY_API_KEY y ejecuta: wayfinder usage sync-capy --project {slug} --capy-project <c\xF3digo de Capy>",
   "web.tab.usage": "Consumo",
   "web.usage.period": "Periodo",
   "web.usage.period.7": "\xDAltimos 7 d\xEDas",
   "web.usage.period.30": "\xDAltimos 30 d\xEDas",
   "web.usage.period.90": "\xDAltimos 90 d\xEDas",
   "web.usage.period.all": "Todo",
-  "web.usage.announce": "Periodo: {period}. {total} tokens en total.",
-  "web.usage.note": "Estimaci\xF3n a partir de lo que Claude Code guarda en sus transcripts; puede diferir de /usage. Solo cuenta lo registrado desde que se instal\xF3 una versi\xF3n de Wayfinder que lo recoge. No incluye Codex ni otros agentes.",
+  "web.usage.announce": "Periodo: {period}. Origen: {agent}. {total} tokens en total.",
+  "web.usage.note": "Estimaci\xF3n; puede diferir de /usage y del panel de Capy. Claude Code: lo que guarda en sus transcripts, solo desde que se instal\xF3 una versi\xF3n de Wayfinder que lo recoge. Capy: la serie de uso de su API de uso, tal como estaba en la \xFAltima sincronizaci\xF3n.",
   "web.usage.legend": "Barras: total de la fila frente al mayor de la tabla, repartido en",
   "web.usage.chart.title": "Gr\xE1fico de tokens por d\xEDa",
-  "web.usage.chart.summary": "{period}. {total} tokens en total. D\xEDas con consumo: {days}; el de m\xE1s consumo fue {peak}, con {peakTotal} tokens. Cada barra es un d\xEDa, apilada por modelo. Las cifras est\xE1n en la tabla \xABPor d\xEDa\xBB.",
+  "web.usage.chart.summary": "{period}. Origen: {agent}. {total} tokens en total. D\xEDas con consumo: {days}; el de m\xE1s consumo fue {peak}, con {peakTotal} tokens. Cada barra es un d\xEDa, apilada por modelo. Las cifras est\xE1n en la tabla \xABPor d\xEDa\xBB.",
   "web.usage.chart.legend": "Modelos:",
   "web.usage.empty": "A\xFAn no hay consumo registrado en este periodo.",
   "web.usage.byModel": "Por modelo",
@@ -8069,6 +8093,7 @@ var en_default = {
   "cli.cmd.mcp": "mcp     Start the MCP server over stdio",
   "cli.cmd.serve": "serve   Start the local web board",
   "cli.cmd.hook": "hook    Run a Claude Code plugin hook",
+  "cli.cmd.usage": "usage   Sync Capy usage: usage sync-capy --project <project>",
   "cli.options": "Options: --help, --version",
   "cli.unknownCommand": 'Unknown command: "{command}". Run "wayfinder --help" to see the available commands.',
   "cli.notImplemented": 'The "{command}" command is not available in this version yet.',
@@ -8308,17 +8333,40 @@ Give it to the person once as a clickable link (for example "[Open Wayfinder on 
   "web.errors.meta.files": "Files",
   "web.errors.inTask": "Errors ({n})",
   "store.invalidUsageRange": "Invalid usage period: from and to must be real days (YYYY-MM-DD), from cannot be later than to, and the range allows at most {max} days.",
+  "cli.usageSync.usage": "Usage: wayfinder usage sync-capy --project <project> [--capy-project <code|id>] [--from YYYY-MM-DD]",
+  "cli.usageSync.done": "Capy usage synced: {lines} lines between {from} and {to}.",
+  "cli.usageSync.discarded": "{count} Capy rows dropped because of invalid values.",
+  "capy.noKey": "CAPY_API_KEY is missing or does not look like a Capy key (capy_ and 43 characters). Create a read-only (read_only) service user in Capy limited to your project and set the key only in the environment; on Windows: setx CAPY_API_KEY <key> and open a new terminal. Wayfinder never stores it.",
+  "capy.projectRequired": "Project {slug} has no Capy project linked yet. Pass it this time with --capy-project <code>; it is remembered afterwards.",
+  "capy.invalidProject": "The Capy project must be a code or an id (letters, numbers, dot, hyphen and underscore).",
+  "capy.invalidFrom": "--from must be a real day YYYY-MM-DD that is not in the future (received: {value}).",
+  "capy.projectNotFound": 'The key does not see any Capy project with code or id "{value}".',
+  "capy.unauthorized": "Capy rejected the key (401/403): check that it is valid and that its service user can access the project. Nothing was written.",
+  "capy.unavailable": "Capy usage is not available right now; try again later. Nothing was written.",
+  "capy.rateLimited": "Capy rate-limited the requests (429) even after retrying; try again later. Nothing was written.",
+  "capy.badRequest": "Capy rejected the request (400, {tag}). Nothing was written.",
+  "capy.network": "Could not reach Capy (network down or no answer within 30 s). Nothing was written.",
+  "capy.http": "Capy answered with HTTP status {status}. Nothing was written.",
+  "capy.badResponse": "Capy's response does not have the expected shape. Nothing was written.",
+  "capy.tooManyPages": "The sync needs more than {max} requests: use a more recent --from. Nothing was written.",
+  "store.invalidUsageAgent": "Invalid usage source: use all, claude or capy.",
+  "web.usage.agent": "Source",
+  "web.usage.agent.all": "All",
+  "web.usage.agent.claude": "Claude Code",
+  "web.usage.agent.capy": "Capy",
+  "web.usage.noteCapy": "Capy: synced on {date}. To update: wayfinder usage sync-capy --project {slug}",
+  "web.usage.noteNoCapy": "Capy: no data synced yet. To bring it in, set CAPY_API_KEY and run: wayfinder usage sync-capy --project {slug} --capy-project <Capy code>",
   "web.tab.usage": "Usage",
   "web.usage.period": "Period",
   "web.usage.period.7": "Last 7 days",
   "web.usage.period.30": "Last 30 days",
   "web.usage.period.90": "Last 90 days",
   "web.usage.period.all": "All time",
-  "web.usage.announce": "Period: {period}. {total} tokens in total.",
-  "web.usage.note": "An estimate from what Claude Code keeps in its transcripts; it may differ from /usage. It only counts what was recorded since a Wayfinder version that collects it was installed. It does not include Codex or other agents.",
+  "web.usage.announce": "Period: {period}. Source: {agent}. {total} tokens in total.",
+  "web.usage.note": "An estimate; it may differ from /usage and from the Capy dashboard. Claude Code: what it keeps in its transcripts, only since a Wayfinder version that collects it was installed. Capy: the series of its usage API, as of the last sync.",
   "web.usage.legend": "Bars: row total against the largest in the table, split into",
   "web.usage.chart.title": "Chart of tokens per day",
-  "web.usage.chart.summary": "{period}. {total} tokens in total. Days with usage: {days}; the busiest was {peak}, with {peakTotal} tokens. Each bar is one day, stacked by model. The figures are in the \u201CBy day\u201D table.",
+  "web.usage.chart.summary": "{period}. Source: {agent}. {total} tokens in total. Days with usage: {days}; the busiest was {peak}, with {peakTotal} tokens. Each bar is one day, stacked by model. The figures are in the \u201CBy day\u201D table.",
   "web.usage.chart.legend": "Models:",
   "web.usage.empty": "No usage recorded in this period yet.",
   "web.usage.byModel": "By model",
@@ -8627,6 +8675,7 @@ var PATTERNS = [
   ["google-api-key", /\bAIza[0-9A-Za-z_-]{35}/],
   ["stripe-key", /\b[rs]k_live_[0-9A-Za-z]{16,}/],
   ["npm-token", /\bnpm_[A-Za-z0-9]{36}/],
+  ["capy-api-key", /\bcapy_[A-Za-z0-9]{43}\b/],
   ["gitlab-token", /\bglpat-[A-Za-z0-9_-]{20,}/],
   ["jwt", /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{10,}/],
   // The per-start key of the web (`/?k=<key>`, see startServer), with or without the link around it.
@@ -9165,8 +9214,8 @@ function consumeOrderUnlocked(home, slug, id) {
 // src/server.ts
 import { createServer } from "node:http";
 import { connect } from "node:net";
-import { existsSync as existsSync8, readdirSync as readdirSync6, readFileSync as readFileSync11, statSync as statSync3, watch } from "node:fs";
-import { extname, join as join12 } from "node:path";
+import { existsSync as existsSync9, readdirSync as readdirSync6, readFileSync as readFileSync12, statSync as statSync3, watch } from "node:fs";
+import { extname, join as join13 } from "node:path";
 import { randomBytes as randomBytes2, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
@@ -15425,6 +15474,10 @@ function noteError(home, slug, id, note, clock = systemClock) {
   });
 }
 
+// src/store/capy-usage.ts
+import { existsSync as existsSync8, mkdirSync as mkdirSync5, readFileSync as readFileSync11, rmSync as rmSync3 } from "node:fs";
+import { join as join12 } from "node:path";
+
 // src/store/usage.ts
 import { appendFileSync, closeSync as closeSync2, existsSync as existsSync7, lstatSync as lstatSync3, mkdirSync as mkdirSync4, openSync as openSync2, readdirSync as readdirSync5, readFileSync as readFileSync10, readSync as readSync2, writeFileSync as writeFileSync2 } from "node:fs";
 import { dirname as dirname3, isAbsolute as isAbsolute2, join as join11, resolve as resolve2 } from "node:path";
@@ -15437,7 +15490,8 @@ var SESSION_RE = /^[A-Za-z0-9_-]{1,128}$/;
 var MODEL_RE = /^[A-Za-z0-9._:\[\]/-]{1,80}$/;
 var DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 var WAYFINDER_TOOL = /^mcp__.+__(wf_set_status|wf_log)$/;
-var VIAS = ["focus", "single", "shared", "none"];
+var VIAS = ["focus", "single", "shared", "none", "title"];
+var AGENTS = ["claude", "capy"];
 var count = (v) => Number.isSafeInteger(v) && v >= 0 ? v : 0;
 var MAX_TOKENS = 1e9;
 var tokens = (v) => count(v) <= MAX_TOKENS ? count(v) : 0;
@@ -15635,8 +15689,8 @@ function collectUsage(home, project, input2, clock = systemClock) {
     for (const [month, text2] of byMonth) appendFileSync(safeJoin(home, "projects", project.slug, "usage", `${month}.jsonl`), text2);
   });
 }
-function validLine(raw) {
-  if (!isObject(raw) || raw.v !== 1 || raw.agent !== "claude") return null;
+function validLine(raw, agent) {
+  if (!isObject(raw) || raw.v !== 1 || raw.agent !== agent || raw.via === "title" && agent !== "capy") return null;
   if (typeof raw.day !== "string" || !DAY_RE.test(raw.day) || typeof raw.model !== "string" || !MODEL_RE.test(raw.model)) return null;
   if (!VIAS.includes(raw.via) || !(raw.task === null || typeof raw.task === "string" && ID_RE.test(raw.task))) return null;
   if (!Array.isArray(raw.shared) || !raw.shared.every((id) => typeof id === "string" && ID_RE.test(id))) return null;
@@ -15652,45 +15706,49 @@ var add = (sum, line) => {
   sum.cacheWrite += line.cacheWrite;
   sum.messages += line.messages;
 };
-function readUsage(home, slug, from, to) {
+var usageDir = (home, slug, agent) => agent === "capy" ? safeJoin(home, "projects", slug, "usage", "capy") : safeJoin(home, "projects", slug, "usage");
+function readUsage(home, slug, from, to, agent = "all") {
   assertSlug(slug);
   const report = { totals: zero(), byModel: [], byTask: [], byDay: [] };
-  const dir = safeJoin(home, "projects", slug, "usage");
-  if (!existsSync7(dir)) return report;
-  const months = readdirSync5(dir).filter((n) => /^\d{4}-\d{2}\.jsonl$/.test(n) && n.slice(0, 7) >= from.slice(0, 7) && n.slice(0, 7) <= to.slice(0, 7)).sort();
   const models = /* @__PURE__ */ new Map();
   const tasks = /* @__PURE__ */ new Map();
   const days = /* @__PURE__ */ new Map();
-  for (const month of months) {
-    let text2;
-    try {
-      text2 = readFileSync10(join11(dir, month), "utf8");
-    } catch {
-      continue;
-    }
-    for (const raw of text2.split("\n")) {
-      let line = null;
+  const split = (rows, line) => rows.find((m) => m.agent === line.agent && m.model === line.model) ?? rows[rows.push({ agent: line.agent, model: line.model, ...zero() }) - 1];
+  for (const source of AGENTS.filter((a) => agent === "all" || agent === a)) {
+    const dir = usageDir(home, slug, source);
+    if (!existsSync7(dir)) continue;
+    const months = readdirSync5(dir).filter((n) => /^\d{4}-\d{2}\.jsonl$/.test(n) && n.slice(0, 7) >= from.slice(0, 7) && n.slice(0, 7) <= to.slice(0, 7)).sort();
+    for (const month of months) {
+      let text2;
       try {
-        line = raw.trim() ? validLine(JSON.parse(raw)) : null;
+        text2 = readFileSync10(join11(dir, month), "utf8");
       } catch {
-        line = null;
+        continue;
       }
-      if (!line || line.day < from || line.day > to) continue;
-      add(report.totals, line);
-      const model = models.get(line.model) ?? { model: line.model, ...zero() };
-      add(model, line);
-      models.set(line.model, model);
-      const shared = line.task ? [] : [...line.shared].sort();
-      const taskKey = line.task ?? `shared:${shared.join(",")}`;
-      const task = tasks.get(taskKey) ?? { task: line.task, shared, models: [], ...zero() };
-      add(task, line);
-      const taskModel = task.models.find((m) => m.model === line.model) ?? task.models[task.models.push({ model: line.model, ...zero() }) - 1];
-      add(taskModel, line);
-      tasks.set(taskKey, task);
-      const day = days.get(line.day) ?? { day: line.day, models: [], ...zero() };
-      add(day, line);
-      add(day.models.find((m) => m.model === line.model) ?? day.models[day.models.push({ model: line.model, ...zero() }) - 1], line);
-      days.set(line.day, day);
+      for (const raw of text2.split("\n")) {
+        let line = null;
+        try {
+          line = raw.trim() ? validLine(JSON.parse(raw), source) : null;
+        } catch {
+          line = null;
+        }
+        if (!line || line.day < from || line.day > to) continue;
+        add(report.totals, line);
+        const key = `${line.agent}\0${line.model}`;
+        const model = models.get(key) ?? { agent: line.agent, model: line.model, ...zero() };
+        add(model, line);
+        models.set(key, model);
+        const shared = line.task ? [] : [...line.shared].sort();
+        const taskKey = line.task ?? `shared:${shared.join(",")}`;
+        const task = tasks.get(taskKey) ?? { task: line.task, shared, models: [], ...zero() };
+        add(task, line);
+        add(split(task.models, line), line);
+        tasks.set(taskKey, task);
+        const day = days.get(line.day) ?? { day: line.day, models: [], ...zero() };
+        add(day, line);
+        add(split(day.models, line), line);
+        days.set(line.day, day);
+      }
     }
   }
   const total = (c) => c.in + c.out + c.cacheRead + c.cacheWrite;
@@ -15701,6 +15759,217 @@ function readUsage(home, slug, from, to) {
   report.byDay = [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
   for (const day of report.byDay) day.models.sort(byTotal);
   return report;
+}
+
+// src/store/capy-usage.ts
+var API = "https://api.capy.ai";
+var KEY_RE = /^capy_[A-Za-z0-9]{43}$/;
+var REF_RE = /^[A-Za-z0-9._-]{1,255}$/;
+var MODEL_RE2 = /^[A-Za-z0-9._:\[\]/-]{1,80}$/;
+var THREAD_RE = /^[A-Za-z0-9_-]{1,128}$/;
+var DAY_RE2 = /^\d{4}-\d{2}-\d{2}$/;
+var TAG_RE2 = /^[A-Za-z0-9/._-]{1,64}$/;
+var DEFAULT_DAYS = 35;
+var CHUNK_DAYS = 31;
+var MAX_PAGES = 500;
+var MAX_RETRIES = 3;
+var MAX_WAIT_SECONDS = 60;
+var TIMEOUT_MS = 3e4;
+var MAX_THREAD_LOOKUPS = 50;
+var DAY_MS = 24 * 60 * 60 * 1e3;
+var STATE_FILE = "capy-sync.json";
+var isObject2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var realDay = (value) => DAY_RE2.test(value) && (/* @__PURE__ */ new Date(`${value}T00:00:00Z`)).toISOString().slice(0, 10) === value;
+var startOfLocalDay = (day) => new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)));
+var Client = class {
+  requests = 0;
+  key;
+  doFetch;
+  sleep;
+  constructor(key, doFetch, sleep2) {
+    this.key = key;
+    this.doFetch = doFetch;
+    this.sleep = sleep2;
+  }
+  async get(path, params = [], options = {}) {
+    const url2 = new URL(path, API);
+    for (const [name, value] of params) url2.searchParams.append(name, value);
+    for (let attempt = 0; ; attempt++) {
+      let res;
+      try {
+        res = await this.doFetch(url2, {
+          headers: { authorization: `Bearer ${this.key}`, accept: "application/json" },
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+          redirect: "error"
+        });
+      } catch {
+        throw new WayfinderError("capy.network");
+      }
+      if (res.status === 200) {
+        try {
+          return await res.json();
+        } catch {
+          throw new WayfinderError("capy.badResponse");
+        }
+      }
+      let body = null;
+      try {
+        body = await res.json();
+      } catch {
+      }
+      const tag = isObject2(body) && typeof body._tag === "string" && TAG_RE2.test(body._tag) ? body._tag : "unknown";
+      if (res.status === 401 || res.status === 403) throw new WayfinderError("capy.unauthorized");
+      if (res.status === 404 && options.notFound) return null;
+      if (res.status === 503) throw new WayfinderError("capy.unavailable");
+      if (res.status === 400) throw new WayfinderError("capy.badRequest", { tag });
+      if (res.status === 429) {
+        if (attempt >= MAX_RETRIES) throw new WayfinderError("capy.rateLimited");
+        const seconds = isObject2(body) && Number.isInteger(body.retryAfterSeconds) ? body.retryAfterSeconds : 1;
+        await this.sleep(Math.min(Math.max(seconds, 1), MAX_WAIT_SECONDS) * 1e3);
+        continue;
+      }
+      throw new WayfinderError("capy.http", { status: res.status });
+    }
+  }
+  /** Follows `cursor` until it is null, with the same window and filters. */
+  async *paginate(path, params) {
+    let cursor = null;
+    do {
+      if (++this.requests > MAX_PAGES) throw new WayfinderError("capy.tooManyPages", { max: MAX_PAGES });
+      const page = await this.get(path, cursor ? [...params, ["cursor", cursor]] : params);
+      if (!isObject2(page) || !Array.isArray(page.items) || !(page.cursor === null || typeof page.cursor === "string")) throw new WayfinderError("capy.badResponse");
+      yield page.items.filter(isObject2);
+      cursor = page.cursor;
+    } while (cursor);
+  }
+};
+var tokenCount = (v) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
+var NONE = { task: null, via: "none", shared: [] };
+function attributeTitle(title, idPrefix, tasks) {
+  const found = typeof title === "string" ? [...new Set(title.match(new RegExp(`\\b${idPrefix}-[1-9]\\d{0,8}\\b`, "g")) ?? [])].filter((id) => ID_RE.test(id) && tasks.has(id)) : [];
+  if (found.length === 1) return { task: found[0], via: "title", shared: [] };
+  if (found.length > 1) return { task: null, via: "shared", shared: found.sort() };
+  return NONE;
+}
+function readCapySync(home, slug) {
+  const entry = readState(home, STATE_FILE)[slug];
+  if (!isObject2(entry) || typeof entry.at !== "string" || typeof entry.from !== "string" || typeof entry.to !== "string") return null;
+  return { at: entry.at, from: entry.from, to: entry.to };
+}
+async function syncCapyUsage(home, slug, options) {
+  const project = requireProject(home, slug);
+  const key = options.env.CAPY_API_KEY?.trim() ?? "";
+  if (!KEY_RE.test(key)) throw new WayfinderError("capy.noKey");
+  const stored = typeof project.data.capyProject === "string" ? project.data.capyProject : void 0;
+  const ref = options.capyProject ?? stored;
+  if (!ref) throw new WayfinderError("capy.projectRequired", { slug });
+  if (!REF_RE.test(ref) || KEY_RE.test(ref)) throw new WayfinderError("capy.invalidProject");
+  const now = options.now ?? systemClock();
+  const today = localDay(now);
+  const first = options.from ?? localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (DEFAULT_DAYS - 1)));
+  if (!realDay(first) || first > today) throw new WayfinderError("capy.invalidFrom", { value: first.slice(0, 40) });
+  const client = new Client(key, options.fetch ?? fetch, options.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms))));
+  let capyId = null;
+  const projects = await client.get("/api/v1/projects");
+  for (const item of isObject2(projects) && Array.isArray(projects.items) ? projects.items : []) {
+    if (isObject2(item) && typeof item.id === "string" && (item.id === ref || item.code === ref)) capyId = item.id;
+  }
+  if (!capyId) throw new WayfinderError("capy.projectNotFound", { value: ref });
+  const titles = /* @__PURE__ */ new Map();
+  for await (const items of client.paginate("/api/v1/threads", [["projectId", capyId]])) {
+    for (const thread of items) if (typeof thread.id === "string") titles.set(thread.id, thread.title);
+  }
+  const windowEnd = now.getTime();
+  const rows = /* @__PURE__ */ new Map();
+  for (let from = startOfLocalDay(first).getTime(); from < windowEnd; from += CHUNK_DAYS * DAY_MS) {
+    const to = Math.min(from + CHUNK_DAYS * DAY_MS, windowEnd);
+    const params = [["granularity", "hour"], ["groupBy", "thread"], ["groupBy", "item"], ["projectIds", capyId], ["from", new Date(from).toISOString()], ["to", new Date(to).toISOString()]];
+    for await (const items of client.paginate("/api/v1/usage/series", params)) {
+      for (const row of items) {
+        const dimensions = isObject2(row.dimensions) ? row.dimensions : {};
+        if (dimensions.itemType !== "llm") continue;
+        rows.set(JSON.stringify([row.start, dimensions.threadId ?? null, dimensions.model ?? null]), row);
+      }
+    }
+  }
+  const wanted = [...new Set([...rows.values()].map((row) => row.dimensions.threadId))].filter((id) => typeof id === "string" && THREAD_RE.test(id) && id !== "private" && !titles.has(id)).sort();
+  for (const id of wanted.slice(0, MAX_THREAD_LOOKUPS)) {
+    const thread = await client.get(`/api/v1/threads/${encodeURIComponent(id)}`, [], { notFound: true });
+    titles.set(id, isObject2(thread) ? thread.title : null);
+  }
+  const tasks = new Set(listTasks(home, slug).tasks.map((task) => task.id));
+  const attribution = (threadId) => typeof threadId === "string" && titles.has(threadId) ? attributeTitle(titles.get(threadId), project.idPrefix, tasks) : NONE;
+  const totals = /* @__PURE__ */ new Map();
+  let discarded = 0;
+  for (const row of rows.values()) {
+    const dimensions = row.dimensions;
+    const at = typeof row.start === "string" ? new Date(row.start) : null;
+    const model = typeof dimensions.model === "string" ? dimensions.model.replace(/^[^/]+\//, "") : "";
+    const tokens2 = isObject2(row.tokens) ? row.tokens : {};
+    const counters = [tokens2.inputTokens, tokens2.outputTokens, tokens2.cacheReadTokens, tokens2.cacheWriteTokens].map(tokenCount);
+    if (!at || Number.isNaN(at.getTime()) || !MODEL_RE2.test(model) || counters.includes(null)) {
+      discarded++;
+      continue;
+    }
+    const [apiInput, out, cacheRead, cacheWrite] = counters;
+    const input2 = Math.max(0, apiInput - cacheRead - cacheWrite);
+    const day = localDay(at);
+    if (day < first || day > today || apiInput + out + cacheRead + cacheWrite === 0) continue;
+    const who = attribution(dimensions.threadId);
+    const id = JSON.stringify([day, model, who.task, who.via, who.shared]);
+    const sum = totals.get(id) ?? { v: 1, day, agent: "capy", model, ...who, in: 0, out: 0, cacheRead: 0, cacheWrite: 0, messages: 0 };
+    sum.in += input2;
+    sum.out += out;
+    sum.cacheRead += cacheRead;
+    sum.cacheWrite += cacheWrite;
+    totals.set(id, sum);
+  }
+  const order = (line) => [line.day, line.model, line.task ?? "", line.shared.join(",")].join("\0");
+  const lines = [...totals.values()].sort((a, b) => order(a) < order(b) ? -1 : order(a) > order(b) ? 1 : 0);
+  const warnings = [];
+  const sync = { at: isoLocal(now), from: first, to: today };
+  withLock(home, () => {
+    const dir = usageDir(home, slug, "capy");
+    mkdirSync5(dir, { recursive: true });
+    const ignore = join12(dir, "..", ".gitignore");
+    if (!existsSync8(ignore)) writeFileAtomic(ignore, "*\n");
+    for (let month = first.slice(0, 7); month <= today.slice(0, 7); month = nextMonth(month)) {
+      const file2 = join12(dir, `${month}.jsonl`);
+      const kept = [];
+      if (existsSync8(file2)) {
+        for (const raw of readFileSync11(file2, "utf8").split("\n")) {
+          if (!raw.trim()) continue;
+          let parsed = null;
+          try {
+            parsed = validLine(JSON.parse(raw), "capy");
+          } catch {
+            parsed = null;
+          }
+          if (!parsed || parsed.day < first || parsed.day > today) kept.push(raw);
+        }
+      }
+      const added = lines.filter((line) => line.day.slice(0, 7) === month).map((line) => JSON.stringify(line));
+      const next = [...kept, ...added];
+      if (next.length === 0) rmSync3(file2, { force: true });
+      else writeFileAtomic(file2, `${next.join("\n")}
+`);
+    }
+    writeState(home, STATE_FILE, { ...readState(home, STATE_FILE), [slug]: sync });
+    if (options.capyProject && options.capyProject !== stored) warnings.push(...saveCapyProject(home, slug, options.capyProject));
+  });
+  return { ...sync, lines: lines.length, discarded, warnings };
+}
+var nextMonth = (month) => {
+  const y = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7));
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+};
+function saveCapyProject(home, slug, ref) {
+  const file2 = join12(projectDir(home, slug), "PROJECT.md");
+  const parsed = parseFrontmatter(readFileSync11(file2, "utf8"));
+  if ("error" in parsed) return [];
+  writeFileAtomic(file2, serializeFrontmatter({ ...parsed.data, capyProject: ref }, parsed.body));
+  return commitPaths(home, [`projects/${slug}/PROJECT.md`], `wf: capyProject ${slug}`);
 }
 
 // src/server.ts
@@ -15731,7 +16000,7 @@ var MIME = {
   ".webp": "image/webp"
 };
 var ASSET_NAME = /^[\w.-]+\.(png|jpe?g|gif|webp)$/i;
-var DAY_RE2 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY_RE3 = /^\d{4}-\d{2}-\d{2}$/;
 var DEFAULT_PORT = 4747;
 var LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "::1"]);
 var MAX_JSON = 256 * 1024;
@@ -15739,9 +16008,9 @@ var CONFLICT_KEYS = /* @__PURE__ */ new Set(["store.conflict", "store.invalidTra
 var USAGE_MAX_DAYS = 366;
 var USAGE_DEFAULT_DAYS = 30;
 var NOT_FOUND_KEYS = /* @__PURE__ */ new Set(["store.projectNotFound", "store.taskNotFound", "store.errorNotFound"]);
-var DAY_MS = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 function parseDay(value) {
-  if (!value || !DAY_RE2.test(value)) return null;
+  if (!value || !DAY_RE3.test(value)) return null;
   const ms = Date.parse(`${value}T00:00:00Z`);
   return Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== value ? null : ms;
 }
@@ -15753,9 +16022,14 @@ function usageRange(query, today) {
   const to = rawTo === null ? parseDay(today) : parseDay(rawTo);
   if (to === null) throw fail();
   if (rawFrom === "all") return { from: "1970-01-01", to: dayAt(to), all: true };
-  const from = rawFrom === null ? to - (USAGE_DEFAULT_DAYS - 1) * DAY_MS : parseDay(rawFrom);
-  if (from === null || from > to || (to - from) / DAY_MS + 1 > USAGE_MAX_DAYS) throw fail();
+  const from = rawFrom === null ? to - (USAGE_DEFAULT_DAYS - 1) * DAY_MS2 : parseDay(rawFrom);
+  if (from === null || from > to || (to - from) / DAY_MS2 + 1 > USAGE_MAX_DAYS) throw fail();
   return { from: dayAt(from), to: dayAt(to), all: false };
+}
+function usageAgent(query) {
+  const value = query.get("agent") ?? "all";
+  if (value !== "all" && value !== "claude" && value !== "capy") throw new WayfinderError("store.invalidUsageAgent");
+  return value;
 }
 function errorMeta(error62) {
   return { id: error62.id, title: error62.title, status: error62.status, kind: error62.kind, task: error62.task, created: error62.created, updated: error62.updated };
@@ -15786,7 +16060,7 @@ function taskMeta(home, task, byId, outside) {
 }
 function webDir() {
   const bundled = fileURLToPath(new URL("./web", import.meta.url));
-  return existsSync8(join12(bundled, "index.html")) ? bundled : fileURLToPath(new URL("../web", import.meta.url));
+  return existsSync9(join13(bundled, "index.html")) ? bundled : fileURLToPath(new URL("../web", import.meta.url));
 }
 var hostPart = (h) => h.includes(":") ? `[${h}]` : h;
 function viaLoopback(req) {
@@ -15929,11 +16203,15 @@ function startServer(options) {
       return json2(res, 200, { ...errorMeta(error62), taskTitle, causeKind: error62.causeKind, files: error62.files, fields, history });
     }
     if (parts[2] === "usage" && parts.length === 3) {
-      const range = usageRange(new URL(req.url ?? "/", "http://localhost").searchParams, localDay(/* @__PURE__ */ new Date()));
-      const report = readUsage(home, slug, range.from, range.to);
+      const query = new URL(req.url ?? "/", "http://localhost").searchParams;
+      const range = usageRange(query, localDay(/* @__PURE__ */ new Date()));
+      const agent = usageAgent(query);
+      const report = readUsage(home, slug, range.from, range.to, agent);
       const tasks = new Map(listTasks(home, slug).tasks.map((x) => [x.id, x]));
       return json2(res, 200, {
         ...range,
+        agent,
+        capySync: readCapySync(home, slug),
         totals: report.totals,
         byModel: report.byModel,
         // The task as it is now; a task that no longer exists keeps its ID and has found: false.
@@ -15946,18 +16224,18 @@ function startServer(options) {
     }
     if (parts[2] === "log" && parts.length === 3) {
       const dir = safeJoin(projectDir(home, slug), "log");
-      const days = existsSync8(dir) ? readdirSync6(dir).filter((n) => DAY_RE2.test(n.replace(/\.md$/, ""))).map((n) => n.replace(/\.md$/, "")).sort().reverse() : [];
+      const days = existsSync9(dir) ? readdirSync6(dir).filter((n) => DAY_RE3.test(n.replace(/\.md$/, ""))).map((n) => n.replace(/\.md$/, "")).sort().reverse() : [];
       return json2(res, 200, { days });
     }
-    if (parts[2] === "log" && parts.length === 4 && DAY_RE2.test(parts[3])) {
+    if (parts[2] === "log" && parts.length === 4 && DAY_RE3.test(parts[3])) {
       const file2 = safeJoin(projectDir(home, slug), "log", `${parts[3]}.md`);
-      if (!existsSync8(file2)) return notFound(res);
-      const text2 = readFileSync11(file2, "utf8").replace(/^#\s+\d{4}-\d{2}-\d{2}\s*\n/, "");
+      if (!existsSync9(file2)) return notFound(res);
+      const text2 = readFileSync12(file2, "utf8").replace(/^#\s+\d{4}-\d{2}-\d{2}\s*\n/, "");
       return json2(res, 200, { day: parts[3], html: md.render(text2, { generated: true }) });
     }
     if (parts[2] === "assets" && parts.length === 3) {
       const dir = safeJoin(projectDir(home, slug), "assets");
-      const names = existsSync8(dir) ? readdirSync6(dir).filter((n) => ASSET_NAME.test(n)).sort().reverse() : [];
+      const names = existsSync9(dir) ? readdirSync6(dir).filter((n) => ASSET_NAME.test(n)).sort().reverse() : [];
       const described = /* @__PURE__ */ new Map();
       const collect = (markdown, taskId) => {
         for (const m of markdown.matchAll(/!\[([^\]]*)\]\((?:\.\.\/)?assets\/([\w.-]+)\)/g)) {
@@ -15974,8 +16252,8 @@ function startServer(options) {
     if (!SLUG_RE.test(slug) || !ASSET_NAME.test(name)) return notFound(res);
     const dir = safeJoin(projectDir(home, slug), "assets");
     const file2 = safeJoin(dir, name);
-    if (!existsSync8(file2) || !isWithin(dir, file2) || !statSync3(file2).isFile()) return notFound(res);
-    send(res, 200, readFileSync11(file2), MIME[extname(name).toLowerCase()] ?? "application/octet-stream");
+    if (!existsSync9(file2) || !isWithin(dir, file2) || !statSync3(file2).isFile()) return notFound(res);
+    send(res, 200, readFileSync12(file2), MIME[extname(name).toLowerCase()] ?? "application/octet-stream");
   }
   function handle(req, res) {
     try {
@@ -16013,9 +16291,9 @@ function startServer(options) {
     }
     const file2 = STATIC[pathname];
     if (file2) {
-      const full = join12(webDir2, file2);
-      if (!existsSync8(full)) return notFound(res);
-      return send(res, 200, readFileSync11(full), MIME[extname(file2)]);
+      const full = join13(webDir2, file2);
+      if (!existsSync9(full)) return notFound(res);
+      return send(res, 200, readFileSync12(full), MIME[extname(file2)]);
     }
     if (pathname === "/api/events") return openEvents(req, res);
     const parts = pathname.split("/").filter(Boolean);
@@ -16113,14 +16391,14 @@ data: ${Date.now()}
 `);
     }, 150);
   };
-  const projectsDir = join12(home, "projects");
+  const projectsDir = join13(home, "projects");
   let watcher;
   let poller;
   const snapshot = () => {
-    if (!existsSync8(projectsDir)) return "";
+    if (!existsSync9(projectsDir)) return "";
     const entries = readdirSync6(projectsDir, { recursive: true, withFileTypes: true });
     return entries.filter((e) => e.isFile()).map((e) => {
-      const full = join12(e.parentPath, e.name);
+      const full = join13(e.parentPath, e.name);
       try {
         return `${full}:${statSync3(full).mtimeMs}`;
       } catch {
@@ -16137,7 +16415,7 @@ data: ${Date.now()}
         notify();
       }
     }, 1500);
-  } else if (existsSync8(projectsDir)) {
+  } else if (existsSync9(projectsDir)) {
     watcher = watch(projectsDir, { recursive: true }, notify);
     watcher.on("error", () => void 0);
   }
@@ -16900,7 +17178,7 @@ __export(util_exports, {
   hexToUint8Array: () => hexToUint8Array,
   hide: () => hide,
   installLazyProp: () => installLazyProp,
-  isObject: () => isObject2,
+  isObject: () => isObject3,
   isPlainObject: () => isPlainObject,
   issue: () => issue,
   joinValues: () => joinValues,
@@ -17125,7 +17403,7 @@ function slugify2(input2) {
 }
 var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
 };
-function isObject2(data) {
+function isObject3(data) {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 var allowsEval = /* @__PURE__ */ cached(() => {
@@ -17144,7 +17422,7 @@ var allowsEval = /* @__PURE__ */ cached(() => {
   }
 });
 function isPlainObject(o) {
-  if (isObject2(o) === false)
+  if (isObject3(o) === false)
     return false;
   const ctor = o.constructor;
   if (ctor === void 0)
@@ -17152,7 +17430,7 @@ function isPlainObject(o) {
   if (typeof ctor !== "function")
     return true;
   const prot = ctor.prototype;
-  if (isObject2(prot) === false)
+  if (isObject3(prot) === false)
     return false;
   if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
     return false;
@@ -19838,7 +20116,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject3 = isObject2;
+  const isObject4 = isObject3;
   const catchall = def.catchall;
   let value;
   const memo3 = globalConfig.memoizer;
@@ -19846,7 +20124,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject3(input2)) {
+    if (!isObject4(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -19982,7 +20260,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject3 = isObject2;
+  const isObject4 = isObject3;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -19991,7 +20269,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject3(input2)) {
+    if (!isObject4(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -20199,7 +20477,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
   const disc = cached(() => discriminatorMap(def));
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         code: "invalid_type",
         expected: "object",
@@ -21340,17 +21618,17 @@ function cloneIssues(issues) {
   return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
 }
 var recursive = /* @__PURE__ */ new WeakMap();
-var NONE = 0;
+var NONE2 = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
 function isRecursive(inst, stack, resolve6) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
-    return cached2 ? PROVEN : NONE;
+    return cached2 ? PROVEN : NONE2;
   if (stack.has(inst))
     return PROVEN;
   stack.add(inst);
-  let result = NONE;
+  let result = NONE2;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
       const answer = isRecursive(child, stack, resolve6);
@@ -21359,12 +21637,12 @@ function isRecursive(inst, stack, resolve6) {
     }
   };
   const shape = (sh, spread) => {
-    let answer = NONE;
+    let answer = NONE2;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve6) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve6) : NONE2;
       if (child > answer)
         answer = child;
     }
@@ -21481,7 +21759,7 @@ function settle(inst, answer) {
   return answer;
 }
 function isRecursiveSchema(inst) {
-  return isRecursive(inst, /* @__PURE__ */ new Set(), true) !== NONE;
+  return isRecursive(inst, /* @__PURE__ */ new Set(), true) !== NONE2;
 }
 function bucketFor(state, inst) {
   let bucket = state.buckets.get(inst);
@@ -21531,7 +21809,7 @@ var memo = {
       const wrapped = (payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
-          if (walked === NONE) {
+          if (walked === NONE2) {
             inst._zod.parse = base;
             if (inst._zod.run === wrapped)
               inst._zod.run = base;
@@ -44249,7 +44527,7 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     return true;
   }
   function getIPV6(input2) {
-    let tokenCount = 0;
+    let tokenCount2 = 0;
     const output2 = {
       error: false,
       address: "",
@@ -44266,7 +44544,7 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       if (cursor === ":") {
         if (endipv6Encountered === true) endIpv6 = true;
         if (!consume(buffer, address, output2)) break;
-        if (++tokenCount > 7) {
+        if (++tokenCount2 > 7) {
           output2.error = true;
           break;
         }
@@ -50196,26 +50474,26 @@ ${markdown}
 }
 
 // src/store/resolve.ts
-import { existsSync as existsSync9, readFileSync as readFileSync12, statSync as statSync5 } from "node:fs";
-import { basename as basename2, dirname as dirname5, isAbsolute as isAbsolute4, join as join13, resolve as resolve4 } from "node:path";
+import { existsSync as existsSync10, readFileSync as readFileSync13, statSync as statSync5 } from "node:fs";
+import { basename as basename2, dirname as dirname5, isAbsolute as isAbsolute4, join as join14, resolve as resolve4 } from "node:path";
 function findRepoRoot(dir) {
   let current = resolve4(dir);
   for (; ; ) {
-    if (existsSync9(join13(current, ".git"))) return current;
+    if (existsSync10(join14(current, ".git"))) return current;
     const parent = dirname5(current);
     if (parent === current) return null;
     current = parent;
   }
 }
 function commonGitDir(root) {
-  const gitDir = join13(root, ".git");
+  const gitDir = join14(root, ".git");
   try {
     if (!statSync5(gitDir).isFile()) return gitDir;
-    const pointer = /^gitdir:\s*(.+)$/m.exec(readFileSync12(gitDir, "utf8"));
+    const pointer = /^gitdir:\s*(.+)$/m.exec(readFileSync13(gitDir, "utf8"));
     if (!pointer) return null;
     const own2 = resolve4(root, pointer[1].trim());
-    const common = join13(own2, "commondir");
-    return existsSync9(common) ? resolve4(own2, readFileSync12(common, "utf8").trim()) : own2;
+    const common = join14(own2, "commondir");
+    return existsSync10(common) ? resolve4(own2, readFileSync13(common, "utf8").trim()) : own2;
   } catch {
     return null;
   }
@@ -50224,7 +50502,7 @@ function readOriginUrl(root) {
   const gitDir = commonGitDir(root);
   if (!gitDir) return null;
   try {
-    const config3 = readFileSync12(join13(gitDir, "config"), "utf8");
+    const config3 = readFileSync13(join14(gitDir, "config"), "utf8");
     const section = /\[remote\s+"origin"\]([^[]*)/.exec(config3);
     const url2 = section ? /^\s*url\s*=\s*(.+)$/m.exec(section[1]) : null;
     return url2 ? url2[1].trim() : null;
@@ -50273,7 +50551,7 @@ function resolveProject(home, input2 = {}) {
   if (explicit) {
     const project = requireProject(home, explicit);
     const matches = root && matchProject(home, root)?.slug === project.slug;
-    const fallback = project.localPath && existsSync9(project.localPath) ? project.localPath : void 0;
+    const fallback = project.localPath && existsSync10(project.localPath) ? project.localPath : void 0;
     return { project, consumerRoot: matches ? root : fallback };
   }
   if (root) {
@@ -50296,7 +50574,7 @@ function makePlanExists(consumerRoot2) {
   return (plan) => {
     if (isAbsolute4(plan) || !/^Planes\/[^/\\]+\.md$/.test(plan)) return false;
     const full = resolve4(consumerRoot2, plan);
-    return isWithin(consumerRoot2, full) && existsSync9(full) && statSync5(full).isFile();
+    return isWithin(consumerRoot2, full) && existsSync10(full) && statSync5(full).isFile();
   };
 }
 
@@ -50333,8 +50611,8 @@ function isDeclined(home, root) {
 }
 
 // src/store/memory.ts
-import { existsSync as existsSync10, readdirSync as readdirSync7, readFileSync as readFileSync13, statSync as statSync6 } from "node:fs";
-import { join as join14 } from "node:path";
+import { existsSync as existsSync11, readdirSync as readdirSync7, readFileSync as readFileSync14, statSync as statSync6 } from "node:fs";
+import { join as join15 } from "node:path";
 var MAX_INDEX = 30;
 var MAX_DAYS = 30;
 var MAX_RESULTS = 20;
@@ -50355,7 +50633,7 @@ function historyEntry(home, slug, id, n) {
 }
 function logDays(home, slug) {
   const dir = safeJoin(projectDir(home, slug), "log");
-  if (!existsSync10(dir)) return [];
+  if (!existsSync11(dir)) return [];
   return readdirSync7(dir).filter((n) => /^\d{4}-\d{2}-\d{2}\.md$/.test(n)).map((n) => n.slice(0, 10)).sort().reverse();
 }
 function parseLog(day, raw) {
@@ -50367,13 +50645,13 @@ function parseLog(day, raw) {
   });
 }
 function readLog(home, slug, day) {
-  return readFileSync13(safeJoin(projectDir(home, slug), "log", `${day}.md`), "utf8");
+  return readFileSync14(safeJoin(projectDir(home, slug), "log", `${day}.md`), "utf8");
 }
 function timeline(home, slug, days) {
   return logDays(home, slug).slice(0, Math.min(Math.max(days, 1), MAX_DAYS)).map((day) => parseLog(day, readLog(home, slug, day)).map((e) => ({ ...e, text: firstLine(e.text) })));
 }
 function dirSize(dir) {
-  return readdirSync7(dir).reduce((sum, n) => sum + statSync6(join14(dir, n)).size, 0);
+  return readdirSync7(dir).reduce((sum, n) => sum + statSync6(join15(dir, n)).size, 0);
 }
 function snippet(text2, at, length) {
   const start = Math.max(0, at - 80);
@@ -50397,7 +50675,7 @@ function search(home, slug, query, limit) {
     return true;
   };
   const errorsDir2 = safeJoin(projectDir(home, slug), "errors");
-  const errorsSize = existsSync10(errorsDir2) ? dirSize(errorsDir2) : 0;
+  const errorsSize = existsSync11(errorsDir2) ? dirSize(errorsDir2) : 0;
   const errorsSkipped = errorsSize > budget;
   if (errorsSize > 0 && !errorsSkipped) {
     budget -= errorsSize;
@@ -50411,14 +50689,14 @@ function search(home, slug, query, limit) {
   for (const day of logDays(home, slug)) {
     const file2 = safeJoin(projectDir(home, slug), "log", `${day}.md`);
     if (!spend(statSync6(file2).size)) break;
-    for (const e of parseLog(day, readFileSync13(file2, "utf8"))) {
+    for (const e of parseLog(day, readFileSync14(file2, "utf8"))) {
       const at = find(e.text);
       if (at >= 0) dated.push({ kind: "log", id: e.id, when: `${day} ${e.time}`, snippet: snippet(e.text, at, needle.length) });
     }
   }
   if (!truncated) {
     const dir = safeJoin(projectDir(home, slug), "tasks");
-    if (spend(existsSync10(dir) ? dirSize(dir) : 0)) {
+    if (spend(existsSync11(dir) ? dirSize(dir) : 0)) {
       for (const task of listTasks(home, slug).tasks) {
         const proposed = task.status === "proposed" || !isStatus(task.status);
         const head = `${task.title}
@@ -50437,8 +50715,8 @@ ${task.body}`;
 }
 
 // src/hook.ts
-import { readFileSync as readFileSync14 } from "node:fs";
-import { join as join15, resolve as resolve5 } from "node:path";
+import { readFileSync as readFileSync15 } from "node:fs";
+import { join as join16, resolve as resolve5 } from "node:path";
 var HOOK_EVENTS = ["session-start", "prompt", "pre-tool", "post-tool-failure", "stop", "session-end"];
 var MAX_CONTEXT = 4e3;
 var MAX_TITLE2 = 80;
@@ -50449,7 +50727,7 @@ var ERRORS_SHOWN = 5;
 function manifestDefaults(env) {
   if (!env.CLAUDE_PLUGIN_ROOT) return {};
   try {
-    const manifest = JSON.parse(readFileSync14(join15(env.CLAUDE_PLUGIN_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync15(join16(env.CLAUDE_PLUGIN_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
     const value = (key) => {
       const v = manifest?.userConfig?.[key]?.default;
       return typeof v === "string" ? v : void 0;
@@ -50761,7 +51039,7 @@ language: ${lang}`;
 }
 function readStdin() {
   try {
-    return readFileSync14(0, "utf8");
+    return readFileSync15(0, "utf8");
   } catch {
     return "";
   }
@@ -51377,7 +51655,7 @@ async function runMcp(version2, baseEnv = process.env) {
 
 // src/cli.ts
 var VERSION = true ? "1.1.0" : "0.0.0-dev";
-var COMMANDS = ["init", "mcp", "serve", "hook"];
+var COMMANDS = ["init", "mcp", "serve", "hook", "usage"];
 var defaultIo = {
   out: (text2) => process.stdout.write(`${text2}
 `),
@@ -51393,6 +51671,7 @@ function help(lang) {
     `  ${t(lang, "cli.cmd.mcp")}`,
     `  ${t(lang, "cli.cmd.serve")}`,
     `  ${t(lang, "cli.cmd.hook")}`,
+    `  ${t(lang, "cli.cmd.usage")}`,
     "",
     t(lang, "cli.options")
   ].join("\n");
@@ -51426,6 +51705,7 @@ async function main(argv, io = defaultIo, env = process.env) {
       return runHook(event, { stdin: readStdin, out: io.out }, env);
     }
     if (command === "serve") return await runServe(argv.slice(1), lang, io, env);
+    if (command === "usage") return await runUsage(argv.slice(1), lang, io, env);
     if (command === "mcp") {
       await runMcp(VERSION, env);
       return 0;
@@ -51443,6 +51723,20 @@ async function main(argv, io = defaultIo, env = process.env) {
 function option(args, name) {
   const i = args.indexOf(name);
   return i === -1 ? void 0 : args[i + 1];
+}
+async function runUsage(args, lang, io, env) {
+  const slug = option(args, "--project");
+  if (args[0] !== "sync-capy" || !slug) {
+    io.err(t(lang, "cli.usageSync.usage"));
+    return 2;
+  }
+  const home = getHome(env);
+  assertInitialized(home);
+  const result = await syncCapyUsage(home, slug, { env, capyProject: option(args, "--capy-project"), from: option(args, "--from") });
+  io.out(t(lang, "cli.usageSync.done", { lines: result.lines, from: result.from, to: result.to }));
+  if (result.discarded > 0) io.err(t(lang, "cli.warning", { message: t(lang, "cli.usageSync.discarded", { count: result.discarded }) }));
+  for (const w of result.warnings) io.err(t(lang, "cli.warning", { message: t(lang, w.key, w.vars) }));
+  return 0;
 }
 async function runServe(args, lang, io, env) {
   const home = getHome(env);

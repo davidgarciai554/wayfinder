@@ -416,3 +416,25 @@
 - **Archivos modificados:** ninguno.
 - **Validación:** `git -C ~/.wayfinder status --porcelain` vacío y último commit a las 14:14, anterior a la sesión de prueba (14:45).
 - **Resultado:** sin cambio de código; riesgo de procedimiento documentado.
+
+## 2026-12-15 · Una captura contra `e2e/fixture-server.ts` arrancado a mano falla con `ERR_CONNECTION_REFUSED` (consumo de Capy, CHI-102)
+
+- **Contexto:** hilo WAYF-29, Windows 11, Node 24.12. Para sacar capturas de la pestaña «Consumo» se arrancó `WAYFINDER_LANG=es node e2e/fixture-server.ts` (primero con `&` de bash, después como proceso desacoplado) y a los 3-6 s se lanzó un script de Playwright contra `http://127.0.0.1:4555`.
+- **Reproducción:** arrancar el servidor de pruebas y navegar a la página antes de que termine de sembrar los datos.
+- **Salida observada:** `page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4555/#/consumo-capy/usage`. Con `&` de bash en esta shell, además, el proceso ni llegó a vivir (el log quedó vacío).
+- **Causa (confirmada):** el servidor solo escucha después de sembrar el proyecto de pruebas (muchos `git commit` de la fixture), y eso tarda bastante más que unos segundos; no es un fallo del código.
+- **Solución:** arrancarlo como proceso desacoplado (`execution: detached`) y sondear `GET /api/projects` hasta que responda 200 antes de abrir el navegador; `npx playwright test` ya lo espera con `webServer.url`. Pararlo por su operación, no con `pkill`, y soltar el candado de e2e.
+- **Archivos modificados:** ninguno por este error.
+- **Validación:** con el sondeo, las tres capturas se generaron (`usage-todos-1280`, `usage-capy-1280`, `usage-todos-320`).
+- **Resultado:** resuelto (error de procedimiento).
+
+## 2026-12-16 · `sync-capy` contaba la caché dos veces: `inputTokens` de la API ya la incluye (consumo de Capy, CHI-102)
+
+- **Contexto:** prueba D5 real del Captain (2026-12-16, clave `read_only` de WAYF, commit b7ae313), WAYF-28, día 2026-12-15. #20.
+- **Reproducción:** `usage sync-capy` con clave real y leer el día con `readUsage`.
+- **Salida observada:** el día dio `in` 101.144.892 con caché leída 98.767.737 y escrita 2.189.950. La API devolvió `inputTokens` 3.474.448, `cacheReadTokens` 3.299.285, `cacheWriteTokens` 175.083 y `outputTokens` 49.443; la interfaz de Capy dice uncached 80, cache_read 3.299.285, cache_write 175.083, output 49.443, reasoning 13.727.
+- **Causa (confirmada):** el plan v1 suponía (hipótesis V1) que `inputTokens` era la entrada sin caché y se guardaba tal cual; 80 + 3.299.285 + 175.083 = 3.474.448 exacto. `outputTokens` no incluye el razonamiento y la API no lo da.
+- **Solución:** `in = max(0, inputTokens - cacheReadTokens - cacheWriteTokens)` por fila en `src/store/capy-usage.ts`; `out`, `cacheRead` y `cacheWrite` sin cambios. Pruebas con las cifras reales (80 / 49.443 / 3.299.285 / 175.083) y con resta negativa; las fixtures de la API ahora incluyen la caché en `inputTokens`.
+- **Archivos modificados:** `src/store/capy-usage.ts`, `test/capy-usage.test.ts`, `test/fixtures/capy/stub-fetch.mjs`, `plugin/dist/wayfinder.mjs`, `Planes/2026-12-15-consumo-de-capy.md` (v1.1), `README.md`, `README.es.md`.
+- **Validación:** `npm test` 280/280, `npm run typecheck` y `npm run check:dist` correctos. Pendiente: repetir la sincronización con clave real (la hace el Captain).
+- **Resultado:** corregido en código; verificación con clave pendiente.

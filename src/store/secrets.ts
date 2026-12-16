@@ -8,6 +8,7 @@ const PATTERNS: ReadonlyArray<readonly [string, RegExp]> = [
   ['google-api-key', /\bAIza[0-9A-Za-z_-]{35}/],
   ['stripe-key', /\b[rs]k_live_[0-9A-Za-z]{16,}/],
   ['npm-token', /\bnpm_[A-Za-z0-9]{36}/],
+  ['capy-api-key', /\bcapy_[A-Za-z0-9]{43}\b/],
   ['gitlab-token', /\bglpat-[A-Za-z0-9_-]{20,}/],
   ['jwt', /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{10,}/],
   // The per-start key of the web (`/?k=<key>`, see startServer), with or without the link around it.

@@ -16,7 +16,8 @@ import { findSecrets } from './store/secrets.ts';
 import type { Status } from './store/transitions.ts';
 import { createTask, dependencyStates, listTasks, readTask, readTaskForWrite, reopenTarget, setStatus, type Task, type WriteResult } from './store/tasks.ts';
 import { checkFormat, formatWarning } from './store/format.ts';
-import { readUsage } from './store/usage.ts';
+import { readCapySync } from './store/capy-usage.ts';
+import { readUsage, type AgentFilter } from './store/usage.ts';
 import { localDay } from './store/time.ts';
 
 export interface ServeOptions {
@@ -114,6 +115,13 @@ function usageRange(query: URLSearchParams, today: string): { from: string; to: 
   const from = rawFrom === null ? to - (USAGE_DEFAULT_DAYS - 1) * DAY_MS : parseDay(rawFrom);
   if (from === null || from > to || (to - from) / DAY_MS + 1 > USAGE_MAX_DAYS) throw fail();
   return { from: dayAt(from), to: dayAt(to), all: false };
+}
+
+/** The source filter of the usage endpoint: a closed list, `all` when omitted. */
+function usageAgent(query: URLSearchParams): AgentFilter {
+  const value = query.get('agent') ?? 'all';
+  if (value !== 'all' && value !== 'claude' && value !== 'capy') throw new WayfinderError('store.invalidUsageAgent');
+  return value;
 }
 
 function errorMeta(error: ErrorRecord) {
@@ -319,11 +327,15 @@ export function startServer(options: ServeOptions): Promise<RunningServer> {
       return json(res, 200, { ...errorMeta(error), taskTitle, causeKind: error.causeKind, files: error.files, fields, history });
     }
     if (parts[2] === 'usage' && parts.length === 3) {
-      const range = usageRange(new URL(req.url ?? '/', 'http://localhost').searchParams, localDay(new Date()));
-      const report = readUsage(home, slug, range.from, range.to);
+      const query = new URL(req.url ?? '/', 'http://localhost').searchParams;
+      const range = usageRange(query, localDay(new Date()));
+      const agent = usageAgent(query);
+      const report = readUsage(home, slug, range.from, range.to, agent);
       const tasks = new Map(listTasks(home, slug).tasks.map((x) => [x.id, x]));
       return json(res, 200, {
         ...range,
+        agent,
+        capySync: readCapySync(home, slug),
         totals: report.totals,
         byModel: report.byModel,
         // The task as it is now; a task that no longer exists keeps its ID and has found: false.

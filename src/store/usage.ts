@@ -25,8 +25,13 @@ const MODEL_RE = /^[A-Za-z0-9._:\[\]/-]{1,80}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WAYFINDER_TOOL = /^mcp__.+__(wf_set_status|wf_log)$/;
 
-export type Via = 'focus' | 'single' | 'shared' | 'none';
-const VIAS: readonly Via[] = ['focus', 'single', 'shared', 'none'];
+/** `title` (the WAY-n found in a Capy thread title) is only valid on lines of the `capy` agent. */
+export type Via = 'focus' | 'single' | 'shared' | 'none' | 'title';
+const VIAS: readonly Via[] = ['focus', 'single', 'shared', 'none', 'title'];
+
+export type Agent = 'claude' | 'capy';
+export const AGENTS: readonly Agent[] = ['claude', 'capy'];
+export type AgentFilter = Agent | 'all';
 
 export interface Counters {
   in: number;
@@ -36,11 +41,11 @@ export interface Counters {
   messages: number;
 }
 
-/** One line of projects/<slug>/usage/AAAA-MM.jsonl. */
+/** One line of projects/<slug>/usage/AAAA-MM.jsonl (agent claude) or of usage/capy/AAAA-MM.jsonl (agent capy). */
 export interface UsageLine extends Counters {
   v: 1;
   day: string;
-  agent: 'claude';
+  agent: Agent;
   model: string;
   task: string | null;
   via: Via;
@@ -290,8 +295,9 @@ export function collectUsage(home: string, project: { slug: string; idPrefix: st
   });
 }
 
-function validLine(raw: unknown): UsageLine | null {
-  if (!isObject(raw) || raw.v !== 1 || raw.agent !== 'claude') return null;
+/** `agent` is the one the file's folder stands for: a line of another agent in it is not read. */
+export function validLine(raw: unknown, agent: Agent): UsageLine | null {
+  if (!isObject(raw) || raw.v !== 1 || raw.agent !== agent || (raw.via === 'title' && agent !== 'capy')) return null;
   if (typeof raw.day !== 'string' || !DAY_RE.test(raw.day) || typeof raw.model !== 'string' || !MODEL_RE.test(raw.model)) return null;
   if (!VIAS.includes(raw.via as Via) || !(raw.task === null || (typeof raw.task === 'string' && ID_RE.test(raw.task)))) return null;
   if (!Array.isArray(raw.shared) || !raw.shared.every((id) => typeof id === 'string' && ID_RE.test(id))) return null;
@@ -309,55 +315,69 @@ const add = (sum: Counters, line: Counters) => {
   sum.messages += line.messages;
 };
 
+export type ModelUsage = Counters & { agent: Agent; model: string };
+
 export interface UsageReport {
   totals: Counters;
-  byModel: Array<Counters & { model: string }>;
+  /** One row per agent × model. */
+  byModel: ModelUsage[];
   /** One row per task, then one per set of tasks that shared the usage, then the usage without a task. */
-  byTask: Array<Counters & { task: string | null; shared: string[]; models: Array<Counters & { model: string }> }>;
-  /** Each day also carries its split by model, largest first (same shape as byTask[].models). */
-  byDay: Array<Counters & { day: string; models: Array<Counters & { model: string }> }>;
+  byTask: Array<Counters & { task: string | null; shared: string[]; models: ModelUsage[] }>;
+  /** Each day also carries its split by agent × model, largest first (same shape as byTask[].models). */
+  byDay: Array<Counters & { day: string; models: ModelUsage[] }>;
 }
 
-/** Usage between two local days (AAAA-MM-DD, both included). Unreadable lines and unknown versions are skipped. */
-export function readUsage(home: string, slug: string, from: string, to: string): UsageReport {
+/** The monthly files of each agent: Claude Code's hooks append to usage/, the Capy sync rewrites usage/capy/. */
+export const usageDir = (home: string, slug: string, agent: Agent) =>
+  agent === 'capy' ? safeJoin(home, 'projects', slug, 'usage', 'capy') : safeJoin(home, 'projects', slug, 'usage');
+
+/**
+ * Usage between two local days (AAAA-MM-DD, both included) of one agent or of all of them.
+ * Unreadable lines and unknown versions are skipped.
+ */
+export function readUsage(home: string, slug: string, from: string, to: string, agent: AgentFilter = 'all'): UsageReport {
   assertSlug(slug);
   const report: UsageReport = { totals: zero(), byModel: [], byTask: [], byDay: [] };
-  const dir = safeJoin(home, 'projects', slug, 'usage');
-  if (!existsSync(dir)) return report;
-  const months = readdirSync(dir).filter((n) => /^\d{4}-\d{2}\.jsonl$/.test(n) && n.slice(0, 7) >= from.slice(0, 7) && n.slice(0, 7) <= to.slice(0, 7)).sort();
-  const models = new Map<string, Counters & { model: string }>();
+  const models = new Map<string, ModelUsage>();
   const tasks = new Map<string, UsageReport['byTask'][number]>();
   const days = new Map<string, UsageReport['byDay'][number]>();
-  for (const month of months) {
-    let text: string;
-    try {
-      text = readFileSync(join(dir, month), 'utf8');
-    } catch {
-      continue;
-    }
-    for (const raw of text.split('\n')) {
-      let line: UsageLine | null = null;
+  const split = (rows: ModelUsage[], line: UsageLine) =>
+    rows.find((m) => m.agent === line.agent && m.model === line.model) ?? rows[rows.push({ agent: line.agent, model: line.model, ...zero() }) - 1]!;
+  for (const source of AGENTS.filter((a) => agent === 'all' || agent === a)) {
+    const dir = usageDir(home, slug, source);
+    if (!existsSync(dir)) continue;
+    const months = readdirSync(dir).filter((n) => /^\d{4}-\d{2}\.jsonl$/.test(n) && n.slice(0, 7) >= from.slice(0, 7) && n.slice(0, 7) <= to.slice(0, 7)).sort();
+    for (const month of months) {
+      let text: string;
       try {
-        line = raw.trim() ? validLine(JSON.parse(raw)) : null;
+        text = readFileSync(join(dir, month), 'utf8');
       } catch {
-        line = null;
+        continue;
       }
-      if (!line || line.day < from || line.day > to) continue;
-      add(report.totals, line);
-      const model = models.get(line.model) ?? { model: line.model, ...zero() };
-      add(model, line);
-      models.set(line.model, model);
-      const shared = line.task ? [] : [...line.shared].sort();
-      const taskKey = line.task ?? `shared:${shared.join(',')}`;
-      const task = tasks.get(taskKey) ?? { task: line.task, shared, models: [], ...zero() };
-      add(task, line);
-      const taskModel = task.models.find((m) => m.model === line.model) ?? task.models[task.models.push({ model: line.model, ...zero() }) - 1]!;
-      add(taskModel, line);
-      tasks.set(taskKey, task);
-      const day = days.get(line.day) ?? { day: line.day, models: [], ...zero() };
-      add(day, line);
-      add(day.models.find((m) => m.model === line.model) ?? day.models[day.models.push({ model: line.model, ...zero() }) - 1]!, line);
-      days.set(line.day, day);
+      for (const raw of text.split('\n')) {
+        let line: UsageLine | null = null;
+        try {
+          line = raw.trim() ? validLine(JSON.parse(raw), source) : null;
+        } catch {
+          line = null;
+        }
+        if (!line || line.day < from || line.day > to) continue;
+        add(report.totals, line);
+        const key = `${line.agent}\0${line.model}`;
+        const model = models.get(key) ?? { agent: line.agent, model: line.model, ...zero() };
+        add(model, line);
+        models.set(key, model);
+        const shared = line.task ? [] : [...line.shared].sort();
+        const taskKey = line.task ?? `shared:${shared.join(',')}`;
+        const task = tasks.get(taskKey) ?? { task: line.task, shared, models: [], ...zero() };
+        add(task, line);
+        add(split(task.models, line), line);
+        tasks.set(taskKey, task);
+        const day = days.get(line.day) ?? { day: line.day, models: [], ...zero() };
+        add(day, line);
+        add(split(day.models, line), line);
+        days.set(line.day, day);
+      }
     }
   }
   const total = (c: Counters) => c.in + c.out + c.cacheRead + c.cacheWrite;

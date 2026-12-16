@@ -338,7 +338,8 @@ main:focus { outline: none; }
 .error-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--wf-space-2); overflow-wrap: anywhere; }
 
 /* Usage: tables in named regions that scroll sideways only when they do not fit (the page never does). */
-.usage-controls { display: inline-flex; align-items: center; gap: var(--wf-space-2); margin-bottom: var(--wf-space-3); font-size: 13px; color: var(--wf-muted); }
+.usage-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wf-space-2) var(--wf-space-4); margin-bottom: var(--wf-space-3); font-size: 13px; color: var(--wf-muted); }
+.usage-control { display: inline-flex; align-items: center; gap: var(--wf-space-2); }
 .usage-note { max-width: 70ch; margin-bottom: var(--wf-space-4); }
 .usage-section { max-width: 960px; margin-bottom: var(--wf-space-6); }
 .usage-section h2 { font-size: 17px; margin-bottom: var(--wf-space-2); }

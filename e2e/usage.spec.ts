@@ -9,18 +9,20 @@ import { localDay } from '../src/store/time.ts';
 const base = (lang: E2ELang) => `http://127.0.0.1:${E2E_PORTS[lang]}`;
 const TEXT = {
   es: {
-    tab: 'Consumo', views: 'Vistas', period: 'Periodo', last7: 'Últimos 7 días', last30: 'Últimos 30 días', last90: 'Últimos 90 días', all: 'Todo',
+    tab: 'Consumo', views: 'Vistas', period: 'Periodo', last7: 'Últimos 7 días', last30: 'Últimos 30 días', last90: 'Últimos 90 días', allTime: 'Todo',
     byModel: 'Por modelo', byTask: 'Por tarea', byDay: 'Por día', empty: 'Aún no hay consumo registrado en este periodo.',
     shared: 'Compartido entre CON-1, CON-2', noTask: 'Sin tarea', missing: '(tarea no encontrada)', retry: 'Reintentar', total: 'Total',
     cols: ['Modelo', 'Entrada', 'Salida', 'Caché leída', 'Caché escrita', 'Total'], announce: 'Periodo: Últimos 7 días.',
     chartTitle: 'Gráfico de tokens por día', models: 'Modelos:', daysWith: 'Días con consumo: 4', tableHint: 'tabla «Por día»',
+    source: 'Origen', all: 'Todos', claude: 'Claude Code', capy: 'Capy', noCapyNote: 'wayfinder usage sync-capy --project consumo', syncedNote: 'Capy: sincronizado el 2026-12-14.', announceCapy: 'Origen: Capy.',
   },
   en: {
-    tab: 'Usage', views: 'Views', period: 'Period', last7: 'Last 7 days', last30: 'Last 30 days', last90: 'Last 90 days', all: 'All time',
+    tab: 'Usage', views: 'Views', period: 'Period', last7: 'Last 7 days', last30: 'Last 30 days', last90: 'Last 90 days', allTime: 'All time',
     byModel: 'By model', byTask: 'By task', byDay: 'By day', empty: 'No usage recorded in this period yet.',
     shared: 'Shared among CON-1, CON-2', noTask: 'No task', missing: '(task not found)', retry: 'Retry', total: 'Total',
     cols: ['Model', 'Input', 'Output', 'Cache read', 'Cache written', 'Total'], announce: 'Period: Last 7 days.',
     chartTitle: 'Chart of tokens per day', models: 'Models:', daysWith: 'Days with usage: 4', tableHint: '“By day” table',
+    source: 'Source', all: 'All', claude: 'Claude Code', capy: 'Capy', noCapyNote: 'wayfinder usage sync-capy --project consumo', syncedNote: 'Capy: synced on 2026-12-14.', announceCapy: 'Source: Capy.',
   },
 } as const;
 
@@ -62,9 +64,10 @@ for (const lang of ['es', 'en'] as const) {
       }
       const model = page.getByRole('region', { name: text.byModel });
       await expect(model.locator('thead th')).toHaveText([...text.cols]);
-      await expect(model.locator('tbody th[scope="row"]')).toHaveText(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5-20251001']);
+      await expect(model.locator('tbody th[scope="row"]')).toHaveText([`claude-opus-5-5 · ${text.claude}`, `claude-sonnet-5-5 · ${text.claude}`, `claude-haiku-4-5-20251001 · ${text.claude}`]);
       await expect(page.locator('.usage-note')).toContainText('/usage');
-      await expect(page.locator('.usage-note')).toContainText('Codex');
+      await expect(page.locator('.usage-note')).toContainText(text.noCapyNote);
+      await expect(page.getByRole('combobox', { name: text.source })).toHaveValue('all');
     });
 
     test('the totals agree across the three tables and the numbers use the language format', async ({ page }) => {
@@ -175,7 +178,7 @@ for (const lang of ['es', 'en'] as const) {
       expect(new Set(colours.segs).size).toBe(3);
       // The «Por día» table has the models of each day (mark, name and total), and the figures.
       const dayRow = page.getByRole('region', { name: text.byDay }).locator('tbody tr').filter({ hasText: localDay(new Date()) });
-      await expect(dayRow.locator('th .usage-day-models li')).toHaveText([`claude-opus-5-5 · ${nf.format(1234 * 3171)}`, `claude-sonnet-5-5 · ${nf.format(87 * 3171)}`]);
+      await expect(dayRow.locator('th .usage-day-models li')).toHaveText([`claude-opus-5-5 · ${text.claude} · ${nf.format(1234 * 3171)}`, `claude-sonnet-5-5 · ${text.claude} · ${nf.format(87 * 3171)}`]);
       await expect(dayRow.locator('th .usage-mark')).toHaveCount(2);
       for (const mark of await dayRow.locator('th .usage-mark').all()) await expect(mark).toHaveAttribute('aria-hidden', 'true');
       // 30 days fit: the chart is not a tab stop nor a region.
@@ -188,7 +191,7 @@ for (const lang of ['es', 'en'] as const) {
       for (const width of [1280, 320]) {
         await page.setViewportSize({ width, height: 800 });
         await open(page);
-        await page.getByRole('combobox', { name: text.period }).selectOption({ label: text.all });
+        await page.getByRole('combobox', { name: text.period }).selectOption({ label: text.allTime });
         const cols = page.locator('.usage-chart-col');
         await expect(cols).toHaveCount(121);
         const region = page.getByRole('region', { name: text.chartTitle });
@@ -216,12 +219,56 @@ for (const lang of ['es', 'en'] as const) {
       await expect(period).toBeFocused();
       await period.selectOption({ label: text.last90 });
       await expect(days).toHaveCount(5);
-      await period.selectOption({ label: text.all });
+      await period.selectOption({ label: text.allTime });
       await expect(days).toHaveCount(6);
       await expect(page.getByRole('region', { name: text.byModel }).locator('tfoot td').last()).toHaveText(nf.format(5_002_426 * 3171));
       await page.reload();
       await expect(page.getByRole('combobox', { name: text.period })).toHaveValue('all');
       await expect(days).toHaveCount(6);
+    });
+
+    test('source: both sources by default with a text label per row, a native selector with a label, announced and remembered', async ({ page }) => {
+      await open(page, 'consumo-capy');
+      const source = page.getByRole('combobox', { name: text.source });
+      await expect(source).toHaveValue('all');
+      await expect(source.locator('option')).toHaveText([text.all, text.claude, text.capy]);
+      await expect(page.locator('.usage-note')).toContainText(text.syncedNote);
+      const model = page.getByRole('region', { name: text.byModel });
+      await expect(model.locator('tbody th[scope="row"]')).toHaveText([`claude-opus-5-5 · ${text.claude}`, `claude-opus-5-5 · ${text.capy}`, `claude-sonnet-5-5 · ${text.capy}`]);
+      expect(await totalOf(page, 'model')).toBe(nf.format(1500));
+      expect(await totalOf(page, 'task')).toBe(nf.format(1500));
+      expect(await totalOf(page, 'day')).toBe(nf.format(1500));
+      await expect(page.locator('#usage-chart-summary')).toContainText(nf.format(1500));
+
+      await source.selectOption({ label: text.capy });
+      await expect(page.locator('#live-text')).toContainText(text.announceCapy);
+      await expect(source).toBeFocused();
+      await expect(model.locator('tbody th[scope="row"]')).toHaveText(['claude-opus-5-5', 'claude-sonnet-5-5']);
+      await expect(page.locator('.usage-agent-tag')).toHaveCount(0);
+      expect(await totalOf(page, 'model')).toBe(nf.format(500));
+      await expect(page.locator('#usage-chart-summary')).toContainText(text.capy);
+      await expect(page.getByRole('region', { name: text.byTask }).locator('tbody tr.usage-task th').first()).toContainText('CAP-1');
+
+      await page.reload();
+      await expect(page.getByRole('combobox', { name: text.source })).toHaveValue('capy');
+      await page.getByRole('combobox', { name: text.source }).selectOption({ label: text.claude });
+      expect(await totalOf(page, 'model')).toBe(nf.format(1000));
+      await expect(model.locator('tbody th[scope="row"]')).toHaveText(['claude-opus-5-5']);
+    });
+
+    test('source: the selector works with the keyboard and the controls wrap without sideways scroll at 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await open(page, 'consumo-capy');
+      const period = page.getByRole('combobox', { name: text.period });
+      const source = page.getByRole('combobox', { name: text.source });
+      await period.focus();
+      await page.keyboard.press('Tab');
+      await expect(source).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(source).toHaveValue('claude');
+      await expect(source).toBeFocused();
+      await noHorizontalScroll(page);
+      for (const box of [await period.boundingBox(), await source.boundingBox()]) expect(box!.x + box!.width).toBeLessThanOrEqual(320);
     });
 
     test('no usage in the project shows the empty state and no tables', async ({ page }) => {
@@ -242,9 +289,9 @@ for (const lang of ['es', 'en'] as const) {
       await expect(page.locator('main table')).toHaveCount(3);
     });
 
-    test('keyboard: Tab walks the period, each table and the task links in order', async ({ page }) => {
+    test('keyboard: Tab walks the source, each table and the task links in order', async ({ page }) => {
       await open(page);
-      await page.getByRole('combobox', { name: text.period }).focus();
+      await page.getByRole('combobox', { name: text.source }).focus();
       const seen: string[] = [];
       for (let i = 0; i < 5; i++) {
         await page.keyboard.press('Tab');

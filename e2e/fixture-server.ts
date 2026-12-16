@@ -10,7 +10,8 @@ import { appendLog } from '../src/store/log.ts';
 import { createTask, logProgress, setStatus, updateTask } from '../src/store/tasks.ts';
 import { startServer } from '../src/server.ts';
 import { createError, discardError, noteError, resolveError } from '../src/store/error-records.ts';
-import { localDay } from '../src/store/time.ts';
+import { isoLocal, localDay } from '../src/store/time.ts';
+import { writeState } from '../src/store/state.ts';
 import { e2eGitOffFlag, e2eHome, e2eKeyFile, E2E_PORTS } from './paths.ts';
 
 const lang = process.env.WAYFINDER_LANG === 'en' ? 'en' : 'es';
@@ -179,6 +180,23 @@ const byMonth = new Map<string, string[]>();
 for (const row of usageRows) byMonth.set(JSON.parse(row).day.slice(0, 7), [...(byMonth.get(JSON.parse(row).day.slice(0, 7)) ?? []), row]);
 for (const [month, rows] of byMonth) writeFileSync(join(usageDir, `${month}.jsonl`), `${rows.join('\n')}\n`);
 writeFileSync(join(usageDir, '.gitignore'), '*\n');
+
+// Capy usage (plan 2026-12-15-consumo-de-capy): «consumo-capy» has both sources, the Capy one synced from today back.
+createProject(E2E_HOME, { slug: 'consumo-capy', name: 'consumo-capy', idPrefix: 'CAP', localPath: 'D:/consumo-capy' });
+const capyTask = createTask(E2E_HOME, 'consumo-capy', { title: 'Tarea del crew en Capy' }, 'web', clock).task.id;
+const sourceLine = (agent: 'claude' | 'capy', day: string, model: string, task: string | null, n: number) =>
+  JSON.stringify({ v: 1, day, agent, model, task, via: task ? (agent === 'capy' ? 'title' : 'focus') : 'none', shared: [], in: n, out: n * 2, cacheRead: n * 3, cacheWrite: n * 4, messages: agent === 'capy' ? 0 : 1 });
+const capyUsage = join(E2E_HOME, 'projects', 'consumo-capy', 'usage');
+mkdirSync(join(capyUsage, 'capy'), { recursive: true });
+writeFileSync(join(capyUsage, '.gitignore'), '*\n');
+const sourceFile = (dir: string, rows: string[]) => {
+  const months = new Map<string, string[]>();
+  for (const row of rows) months.set(JSON.parse(row).day.slice(0, 7), [...(months.get(JSON.parse(row).day.slice(0, 7)) ?? []), row]);
+  for (const [month, lines] of months) writeFileSync(join(dir, `${month}.jsonl`), `${lines.join('\n')}\n`);
+};
+sourceFile(capyUsage, [sourceLine('claude', daysAgo(0), 'claude-opus-5-5', capyTask, 100)]);
+sourceFile(join(capyUsage, 'capy'), [sourceLine('capy', daysAgo(0), 'claude-opus-5-5', capyTask, 40), sourceLine('capy', daysAgo(1), 'claude-sonnet-5-5', null, 10)]);
+writeState(E2E_HOME, 'capy-sync.json', { 'consumo-capy': { at: isoLocal(new Date('2026-12-14T09:30:00')), from: daysAgo(34), to: daysAgo(0) } });
 
 // Real git, unless a spec switches it "off" with the flag file (git missing → 200 with a warning).
 rmSync(e2eGitOffFlag(lang), { force: true });
