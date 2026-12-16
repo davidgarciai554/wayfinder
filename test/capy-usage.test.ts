@@ -27,7 +27,8 @@ interface FakeRow {
   itemType?: string;
   tokens?: Record<string, unknown>;
 }
-const tok = (i: number, o: number, r: number, w: number) => ({ inputTokens: i, outputTokens: o, cacheReadTokens: r, cacheWriteTokens: w });
+/** As the real API reports it: `inputTokens` includes both cache counters, so `i` is the uncached input. */
+const tok = (i: number, o: number, r: number, w: number) => ({ inputTokens: i + r + w, outputTokens: o, cacheReadTokens: r, cacheWriteTokens: w });
 const toRow = (r: FakeRow) => ({
   start: r.start,
   end: r.start,
@@ -146,6 +147,25 @@ test('three pages of Capy become one line per local day × model × task, attrib
   assert.deepEqual(readCapySync(home, 'consumer'), { at: result.at, from: '2026-11-11', to: '2026-12-15' });
 });
 
+test('inputTokens includes the cache: in is the uncached input, with the real figures of WAYF-28 (2026-12-15)', async (t) => {
+  const home = setup(t);
+  const real = { inputTokens: 3_474_448, outputTokens: 49_443, cacheReadTokens: 3_299_285, cacheWriteTokens: 175_083 };
+  const fake = api({ rows: [{ start: '2026-12-15T10:00:00Z', threadId: 'thr_3', model: 'anthropic/claude-opus-5-5', tokens: real }] });
+  await syncCapyUsage(home, 'consumer', options(fake));
+  const [line, ...rest] = read(home, MONTH);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([line!.in, line!.out, line!.cacheRead, line!.cacheWrite], [80, 49_443, 3_299_285, 175_083]);
+});
+
+test('when the cache is larger than inputTokens, in is 0 and never negative', async (t) => {
+  const home = setup(t);
+  const odd = { inputTokens: 100, outputTokens: 5, cacheReadTokens: 90, cacheWriteTokens: 30 };
+  const fake = api({ rows: [{ start: '2026-12-15T10:00:00Z', threadId: 'thr_3', model: 'anthropic/claude-opus-5-5', tokens: odd }] });
+  await syncCapyUsage(home, 'consumer', options(fake));
+  const [line] = read(home, MONTH);
+  assert.deepEqual([line!.in, line!.out, line!.cacheRead, line!.cacheWrite], [0, 5, 90, 30]);
+});
+
 test('syncing again leaves the files identical; a changed bucket is replaced and a vanished one disappears; days outside the window stay', async (t) => {
   const home = setup(t);
   const dir = join(home, 'projects', 'consumer', 'usage', 'capy');
@@ -162,7 +182,7 @@ test('syncing again leaves the files identical; a changed bucket is replaced and
   await syncCapyUsage(home, 'consumer', opts(api()));
   assert.equal(readFileSync(capyFile(home, MONTH), 'utf8'), first);
 
-  const changed = ROWS.map((r) => (r.threadId === 'thr_1' && r.model && r.tokens?.inputTokens === 10 ? { ...r, tokens: tok(11, 20, 30, 40) } : r));
+  const changed = ROWS.map((r) => (r.threadId === 'thr_1' && r.model && r.tokens?.inputTokens === 80 ? { ...r, tokens: tok(11, 20, 30, 40) } : r));
   await syncCapyUsage(home, 'consumer', opts(api({ rows: changed })));
   const second = readFileSync(capyFile(home, MONTH), 'utf8').trim().split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l) as UsageLine);
   assert.equal(second.find((l) => l.task === 'CO-1')!.in, 12, 'replaced (11 + 1), never added to the old value');

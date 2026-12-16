@@ -289,7 +289,7 @@ wayfinder usage sync-capy --project <project> --capy-project <Capy code>
 wayfinder usage sync-capy --project <project>
 ```
 
-- **What is read:** the last 35 days by default (`--from YYYY-MM-DD` goes further back), model usage only (not reviews, machines or images), tokens only. The window is rewritten each time, so repeating the command never counts twice and recent days that Capy corrects are updated.
+- **What is read:** the last 35 days by default (`--from YYYY-MM-DD` goes further back), model usage only (not reviews, machines or images), tokens only (`in` is the uncached input, like Claude Code's: Capy's API counts the cache inside its input total, so Wayfinder subtracts it; Capy's API does not report reasoning tokens, so they are not shown). The window is rewritten each time, so repeating the command never counts twice and recent days that Capy corrects are updated.
 - **Tasks:** a thread counts for a task when its title names it («Plan (WAY-7)»). Several tasks in the title count as shared; none, as «No task». Put «(WAY-n)» in the title of each crew thread to get a per-task view. The title is only read, never stored.
 - **What is stored:** the same numbers as for Claude Code (model, day, task, tokens) in `projects\<project>\usage\capy\YYYY-MM.jsonl`, outside git, plus the date of the last sync in `.state\`. No thread ids, titles or money. Model names lose the provider prefix (`anthropic/claude-opus-5-5` is `claude-opus-5-5`).
 - **The key:** read from `CAPY_API_KEY` only while the command runs. It is never written to the data folder, to the logs or to error messages, and the host is fixed. If the sync fails for any reason (key, network, rate limit, Capy unavailable), nothing is written.

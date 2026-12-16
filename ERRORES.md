@@ -427,3 +427,14 @@
 - **Archivos modificados:** ninguno por este error.
 - **Validación:** con el sondeo, las tres capturas se generaron (`usage-todos-1280`, `usage-capy-1280`, `usage-todos-320`).
 - **Resultado:** resuelto (error de procedimiento).
+
+## 2026-12-16 · `sync-capy` contaba la caché dos veces: `inputTokens` de la API ya la incluye (consumo de Capy, CHI-102)
+
+- **Contexto:** prueba D5 real del Captain (2026-12-16, clave `read_only` de WAYF, commit b7ae313), WAYF-28, día 2026-12-15. #20.
+- **Reproducción:** `usage sync-capy` con clave real y leer el día con `readUsage`.
+- **Salida observada:** el día dio `in` 101.144.892 con caché leída 98.767.737 y escrita 2.189.950. La API devolvió `inputTokens` 3.474.448, `cacheReadTokens` 3.299.285, `cacheWriteTokens` 175.083 y `outputTokens` 49.443; la interfaz de Capy dice uncached 80, cache_read 3.299.285, cache_write 175.083, output 49.443, reasoning 13.727.
+- **Causa (confirmada):** el plan v1 suponía (hipótesis V1) que `inputTokens` era la entrada sin caché y se guardaba tal cual; 80 + 3.299.285 + 175.083 = 3.474.448 exacto. `outputTokens` no incluye el razonamiento y la API no lo da.
+- **Solución:** `in = max(0, inputTokens - cacheReadTokens - cacheWriteTokens)` por fila en `src/store/capy-usage.ts`; `out`, `cacheRead` y `cacheWrite` sin cambios. Pruebas con las cifras reales (80 / 49.443 / 3.299.285 / 175.083) y con resta negativa; las fixtures de la API ahora incluyen la caché en `inputTokens`.
+- **Archivos modificados:** `src/store/capy-usage.ts`, `test/capy-usage.test.ts`, `test/fixtures/capy/stub-fetch.mjs`, `plugin/dist/wayfinder.mjs`, `Planes/2026-12-15-consumo-de-capy.md` (v1.1), `README.md`, `README.es.md`.
+- **Validación:** `npm test` 280/280, `npm run typecheck` y `npm run check:dist` correctos. Pendiente: repetir la sincronización con clave real (la hace el Captain).
+- **Resultado:** corregido en código; verificación con clave pendiente.

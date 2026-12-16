@@ -1,7 +1,7 @@
 # Plan: consumo de Capy en la pestaña «Consumo»
 
 > Estado: aprobado
-> Versión: v1
+> Versión: v1.1 (D5 resuelta con clave real; no es una desviación material)
 > Aprobación: Chidev (2026-12-15 17:10): «apruebo». El plan v1 queda aprobado con D1 A, D2 A, D3 A, D4 A y D5 A.
 > Clasificación: sensible + interfaz (credencial y primera llamada de red saliente de Wayfinder; cambia la pestaña). Plan breve, sin mesa redonda; revisión ciega con 1 revisor.
 > Fecha: 2026-12-15 · Base: `main` en 60b7d30 (1.1.0) · Autor: WAYF-28
@@ -30,7 +30,7 @@
 
 ### Lo que se ve hoy en Capy (sin clave, desde este hilo)
 
-- Un hilo con modelo por suscripción (`route: "subscription"`, `charged_dollars: $0.00`) sí cuenta tokens: `uncached_input 20, cache_read 503688, cache_write 68720, output 8843, reasoning 5124` (este hilo, WAYF-28). Es decir, la entrada sin caché va **aparte** de la caché, como en Claude Code, y existe un tipo `reasoning` que la serie no expone. **Hipótesis, sin verificar con la API:** `inputTokens` = entrada sin caché, y `outputTokens` incluye o no el razonamiento (V1).
+- Un hilo con modelo por suscripción (`route: "subscription"`, `charged_dollars: $0.00`) sí cuenta tokens: `uncached_input 20, cache_read 503688, cache_write 68720, output 8843, reasoning 5124` (este hilo, WAYF-28). Es decir, la entrada sin caché va **aparte** de la caché, como en Claude Code, y existe un tipo `reasoning` que la serie no expone. **Hipótesis inicial (V1), refutada en parte por la prueba real (ver D5 v1.1):** `inputTokens` incluye la caché y `outputTokens` no incluye el razonamiento.
 - El id de modelo de Capy lleva proveedor: `anthropic/claude-opus-5-5`; Claude Code guarda `claude-opus-5-5`.
 - De 28 hilos del proyecto WAYF, 11 llevan un `WAY-n` en el título (p. ej. «Plan WAY-7: …», «Aceptación y publicación 1.0.0 (WAY-30, WAY-31)»); los del panel de consumo (WAYF-20…28) no llevan ninguno, y el del Captain se llama «Wayfinder».
 
@@ -52,7 +52,7 @@
 - **Llamada:** `GET /usage/series?granularity=hour&groupBy=thread&groupBy=item&projectIds=<id>&from=<ISO>&to=<ISO>`, siguiendo `cursor` hasta `null`.
   - `hour` y no `day`: los días de la API son UTC y los de Wayfinder son locales (`localDay`). Con horas, cada fila se asigna al día local de su `start`. Límite conocido: en zonas con desfase de media hora, esa media hora cae en el día contiguo.
   - Solo filas `itemType === "llm"` con `model`. `review`, `machine` e `image` quedan fuera (no tienen modelo o no son tokens).
-- **Conversión:** `in = inputTokens`, `out = outputTokens`, `cacheRead = cacheReadTokens`, `cacheWrite = cacheWriteTokens`, `messages = 0` (la API no da mensajes; la web no muestra esa columna). Una fila con algún valor no finito, negativo o no entero se descarta y se cuenta en el resumen del comando. El modelo se guarda sin el prefijo de proveedor (`anthropic/claude-opus-5-5` → `claude-opus-5-5`) para que el mismo modelo se agrupe igual en ambos orígenes; el origen lo dice `agent`.
+- **Conversión (v1.1, verificada con clave real):** `in = max(0, inputTokens − cacheReadTokens − cacheWriteTokens)` (la API incluye la caché en `inputTokens`), `out = outputTokens` (sin razonamiento: la API no lo da), `cacheRead = cacheReadTokens`, `cacheWrite = cacheWriteTokens`, `messages = 0` (la API no da mensajes; la web no muestra esa columna). Una fila con algún valor no finito, negativo o no entero se descarta y se cuenta en el resumen del comando. El modelo se guarda sin el prefijo de proveedor (`anthropic/claude-opus-5-5` → `claude-opus-5-5`) para que el mismo modelo se agrupe igual en ambos orígenes; el origen lo dice `agent`.
 - **Línea (misma v1):** `{"v":1,"day":"2026-12-15","agent":"capy","model":"claude-opus-5-5","task":"WAY-7","via":"title","shared":[],"in":…,"out":…,"cacheRead":…,"cacheWrite":…,"messages":0}`. Se reutiliza `agent` como el `source` que pide el encargo; `via` gana el valor `title` (solo válido con `agent:"capy"`). Agregada por día local × modelo × tarea: no se guardan ids de hilo, títulos ni dinero.
 - **Dónde:** `projects/<slug>/usage/capy/AAAA-MM.jsonl`, un archivo aparte del de los hooks porque se **reescribe** (ver 4). Queda bajo el `usage/.gitignore` existente. La 1.1.0 no lo lee (otra carpeta y otro `agent`): compatible hacia atrás.
 - **Descartado:** escribir en `usage/AAAA-MM.jsonl` (habría que reescribir el archivo que alimentan los hooks; riesgo de perder datos de Claude Code); `granularity=day` (días UTC); guardar `threadId` para hacer upsert fila a fila (no hace falta si se reescribe la ventana, y el almacén evita ids de sesión por diseño); `GET /usage/report` (totales, sin serie por hilo).
@@ -139,6 +139,16 @@
 - [ ] Selector «Origen» con teclado, anuncio en la región viva, etiqueta de texto en «Todos», sin desbordamiento a 320 px y sin hallazgos nuevos de axe en la pestaña.
 - [ ] `wf_log` con un texto que contiene una clave `capy_…` falsa avisa como con otros secretos.
 
+## Resolución de D5 (v1.1, verificado con clave real)
+
+Prueba del Captain, 2026-12-16, clave `read_only` de WAYF, sobre el commit b7ae313, WAYF-28 y el día 2026-12-15. Lectura directa de la API: `inputTokens` 3.474.448, `outputTokens` 49.443, `cacheReadTokens` 3.299.285, `cacheWriteTokens` 175.083, cursor vacío; la serie solo trae esas cuatro claves de tokens (no hay `reasoningTokens`). Referencia de la interfaz de Capy: uncached 80, cache_read 3.299.285, cache_write 175.083, output 49.443, reasoning 13.727.
+
+- `inputTokens` **incluye** la caché: 80 + 3.299.285 + 175.083 = 3.474.448, exacto. La v1 lo guardaba tal cual y contaba la caché dos veces (el día completo dio `in` 101.144.892 con caché leída 98.767.737 y escrita 2.189.950).
+- `outputTokens` **no incluye** el razonamiento (49.443 = output de la interfaz). La API no da el razonamiento, así que la pestaña no lo muestra ni lo estima.
+- `cacheRead` y `cacheWrite` cuadran exactos.
+- Corrección: `in = max(0, inputTokens − cacheReadTokens − cacheWriteTokens)` por fila, como el `input_tokens` sin caché de los registros de Claude Code. `out`, `cacheRead` y `cacheWrite` no cambian. El `max(0, …)` protege de una fila con la caché mayor que la entrada.
+- No es una desviación material: el comportamiento aprobado («tokens de Capy con el mismo significado que los de Claude Code») no cambia, solo se corrige el mapeo. Pendiente: repetir la sincronización con clave tras el arreglo (la hace el Captain).
+
 ## Estrategia de validación
 
 - Unitarias (`node --test`): conversión, atribución, paginación, 429/503/401/red, idempotencia, ventana por meses, no-filtrado de la clave, `readUsage` con ambos orígenes y filtro, `secrets.ts`.
@@ -148,7 +158,7 @@
 
 ## Riesgos y reversión
 
-- **Semántica de tokens distinta de la supuesta (V1).** Mitigación: D5-A antes de fusionar; nota de «estimación».
+- **Semántica de tokens distinta de la supuesta (V1).** Se materializó y se corrigió: ver «Resolución de D5 (v1.1)». Mitigación vigente: nota de «estimación».
 - **Atribución pobre** (títulos sin WAY-n). Mitigación: «Sin tarea» explícito y la convención del Captain; D1-B como evolución.
 - **Fuga de la clave.** Mitigación: solo entorno, host fijo, mensajes sin cuerpo crudo, prueba de búsqueda literal, patrón en `secrets.ts`, recomendación de service user `read_only` con proyecto limitado.
 - **Cambios de la API** (campos, límites, días UTC). Mitigación: lector tolerante que descarta filas raras y las cuenta; todo o nada.

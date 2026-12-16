@@ -224,9 +224,11 @@ export async function syncCapyUsage(home: string, slug: string, options: CapySyn
       discarded++;
       continue;
     }
-    const [input, out, cacheRead, cacheWrite] = counters as number[] as [number, number, number, number];
+    const [apiInput, out, cacheRead, cacheWrite] = counters as number[] as [number, number, number, number];
+    // The API's inputTokens already includes both cache counters (verified with a real key, 2026-12-16); `in` is the uncached input, as in Claude Code's records.
+    const input = Math.max(0, apiInput - cacheRead - cacheWrite);
     const day = localDay(at);
-    if (day < first || day > today || input + out + cacheRead + cacheWrite === 0) continue;
+    if (day < first || day > today || apiInput + out + cacheRead + cacheWrite === 0) continue;
     const who = attribution(dimensions.threadId);
     const id = JSON.stringify([day, model, who.task, who.via, who.shared]);
     const sum = totals.get(id) ?? { v: 1, day, agent: 'capy', model, ...who, in: 0, out: 0, cacheRead: 0, cacheWrite: 0, messages: 0 };

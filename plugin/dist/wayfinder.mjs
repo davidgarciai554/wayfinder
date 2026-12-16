@@ -15911,9 +15911,10 @@ async function syncCapyUsage(home, slug, options) {
       discarded++;
       continue;
     }
-    const [input2, out, cacheRead, cacheWrite] = counters;
+    const [apiInput, out, cacheRead, cacheWrite] = counters;
+    const input2 = Math.max(0, apiInput - cacheRead - cacheWrite);
     const day = localDay(at);
-    if (day < first || day > today || input2 + out + cacheRead + cacheWrite === 0) continue;
+    if (day < first || day > today || apiInput + out + cacheRead + cacheWrite === 0) continue;
     const who = attribution(dimensions.threadId);
     const id = JSON.stringify([day, model, who.task, who.via, who.shared]);
     const sum = totals.get(id) ?? { v: 1, day, agent: "capy", model, ...who, in: 0, out: 0, cacheRead: 0, cacheWrite: 0, messages: 0 };
