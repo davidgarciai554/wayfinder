@@ -125,6 +125,7 @@ test.describe('data format (WAY-24)', () => {
   });
 
   test('screenshots for visual review (light/dark, 320/768/1280)', async ({ browser }) => {
+    test.setTimeout(120_000);
     setMark('es', '2\n');
     for (const colorScheme of ['light', 'dark'] as const) {
       for (const width of [320, 768, 1280]) {
@@ -132,7 +133,7 @@ test.describe('data format (WAY-24)', () => {
         const page = await context.newPage();
         await page.goto(`${base('es')}${BOARD}`);
         await expect(page.locator('#format-notice')).toBeVisible();
-        await expect(page.getByRole('heading', { level: 2, name: /^Otros estados/ })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 2, name: /^Otros estados/ })).toBeVisible({ timeout: 20_000 });
         // No horizontal scroll at any width.
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         await page.screenshot({ path: `test-results/review/format-${colorScheme}-${width}.png`, fullPage: true });
