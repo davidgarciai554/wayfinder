@@ -28,15 +28,15 @@ codex login
 
 `codex login` guarda la sesión en `$P\codex`, no en tu `~/.codex`. Lo borrarás en el paso 7.
 
-## 3. Instalar el comando `wayfinder` 1.1.0
+## 3. Instalar el comando `wayfinder` 1.2.0
 
-El plugin de Codex llama al comando `wayfinder`. Hay que instalar la 1.1.0 de npm, la primera que incluye Codex y protege `apply_patch`. Se instala en una carpeta temporal, sin tocar tu npm global:
+El plugin de Codex llama al comando `wayfinder`. Hay que instalar la 1.2.0 de npm (la 1.1.0 fue la primera que incluyó Codex y protege `apply_patch`). Se instala en una carpeta temporal, sin tocar tu npm global:
 
 ```powershell
-npm install -g --prefix "$P\npm" @chinorris/wayfinder@1.1.0
+npm install -g --prefix "$P\npm" @chinorris/wayfinder@1.2.0
 $env:PATH = "$P\npm;$env:PATH"
 (Get-Command wayfinder).Source        # debe estar dentro de $P\npm
-wayfinder --version                   # debe mostrar 1.1.0
+wayfinder --version                   # debe mostrar 1.2.0
 ```
 
 Los avisos de `allow-scripts` de npm se pueden ignorar.
