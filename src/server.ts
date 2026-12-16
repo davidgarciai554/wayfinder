@@ -14,7 +14,7 @@ import { ERROR_ID_RE, isWithin, projectDir, safeJoin, SLUG_RE } from './store/pa
 import { listProjects, requireProject } from './store/project.ts';
 import { findSecrets } from './store/secrets.ts';
 import type { Status } from './store/transitions.ts';
-import { createTask, dependencyStates, listTasks, readTask, readTaskForWrite, reopenTarget, setStatus, type Task, type WriteResult } from './store/tasks.ts';
+import { createTask, dependencyStates, isReady, listTasks, readTask, readTaskForWrite, reopenTarget, setStatus, type Task, type Unreadable, type WriteResult } from './store/tasks.ts';
 import { checkFormat, formatWarning } from './store/format.ts';
 import { readCapySync } from './store/capy-usage.ts';
 import { readUsage, type AgentFilter } from './store/usage.ts';
@@ -133,8 +133,11 @@ function errorMeta(error: ErrorRecord) {
  * outside: the files modified outside Wayfinder, worked out once for a whole list (WAY-23); a single
  * task asks git for its own file.
  */
-function taskMeta(home: string, task: Task, byId?: ReadonlyMap<string, Task>, outside?: ReadonlySet<string>) {
-  const tasks = byId ?? (task.dependsOn.length ? new Map(listTasks(home, task.file.split('/')[1]).tasks.map((t) => [t.id, t])) : new Map<string, Task>());
+function taskMeta(home: string, task: Task, byId?: ReadonlyMap<string, Task>, outside?: ReadonlySet<string>, unreadable?: readonly Unreadable[]) {
+  const needsList = !byId || !unreadable;
+  const read = needsList && task.dependsOn.length ? listTasks(home, task.file.split('/')[1]) : null;
+  const tasks = byId ?? new Map((read?.tasks ?? []).map((t) => [t.id, t]));
+  const unreadableFiles = unreadable ?? read?.unreadable ?? [];
   return {
     id: task.id,
     title: task.title,
@@ -155,6 +158,8 @@ function taskMeta(home: string, task: Task, byId?: ReadonlyMap<string, Task>, ou
     tags: task.tags,
     /** WAY-13: why the task is blocked, one clean line, or null. The page inserts it as text only. */
     blocked: task.blocked || null,
+    /** WAY-42: todo, not blocked and every dependency done (see isReady). */
+    ready: isReady(task, tasks, unreadableFiles),
   };
 }
 
@@ -291,7 +296,7 @@ export function startServer(options: ServeOptions): Promise<RunningServer> {
       const byId = new Map(tasks.map((t) => [t.id, t]));
       const outside = modifiedOutsideAmong(home, `projects/${slug}/tasks`, tasks.map((t) => t.file));
       return json(res, 200, {
-        tasks: tasks.map((x) => taskMeta(home, x, byId, outside)),
+        tasks: tasks.map((x) => taskMeta(home, x, byId, outside, unreadable)),
         unreadable: unreadable.map((u) => ({ file: u.file, reason: translateReason(lang, u.reason) })),
       });
     }

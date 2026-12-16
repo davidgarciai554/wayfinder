@@ -10,7 +10,7 @@ import { initHome } from '../src/store/init.ts';
 import { appendLog } from '../src/store/log.ts';
 import { assertSlug, isWithin, safeJoin } from '../src/store/paths.ts';
 import { createProject } from '../src/store/project.ts';
-import { createTask, dependencyStates, isBlocking, listTasks, logProgress, readTask, reopenTarget, setStatus, updateTask } from '../src/store/tasks.ts';
+import { compareReady, createTask, dependencyStates, isBlocking, isReady, listTasks, logProgress, readTask, reopenTarget, setStatus, updateTask } from '../src/store/tasks.ts';
 import { parseEntries } from '../src/store/history.ts';
 import { findSecrets } from '../src/store/secrets.ts';
 import { WayfinderError } from '../src/store/errors.ts';
@@ -371,6 +371,69 @@ test('starting a task with open dependencies only warns; done frees, a missing t
   assert.deepEqual(again.warnings.filter((w) => w.key === 'store.dependenciesOpen'), []);
   const byId = new Map(listTasks(home, 'demo').tasks.map((x) => [x.id, x]));
   assert.deepEqual(dependencyStates({ dependsOn: [blocker, 'WF-99'] }, byId).map((d) => [d.id, d.status, isBlocking(d)]), [[blocker, 'done', false], ['WF-99', null, false]]);
+});
+
+test('WAY-42: isReady needs todo, no manual block and every existing dependency done; unreadable fails closed, missing does not', (t) => {
+  const home = makeHome(t);
+  makeProject(home);
+  const clock = fixedClock();
+  const mk = (title: string, extra: Record<string, unknown> = {}) => createTask(home, 'demo', { title, ...extra }, 'web', clock).task.id;
+  const toStatus = (id: string, status: 'in-progress' | 'done' | 'discarded') => {
+    if (status === 'discarded') return setStatus(home, 'demo', id, 'discarded', 'mcp', { note: 'No.', clock });
+    setStatus(home, 'demo', id, 'in-progress', 'mcp', { trivial: true, note: 'prueba', clock });
+    if (status === 'done') setStatus(home, 'demo', id, 'done', 'mcp', { clock });
+  };
+  const open = mk('Abierta');
+  const progress = mk('En curso');
+  toStatus(progress, 'in-progress');
+  const finished = mk('Hecha');
+  toStatus(finished, 'done');
+  const dropped = mk('Descartada');
+  toStatus(dropped, 'discarded');
+  const withDeps = (title: string, deps: string[]) => {
+    const id = mk(title);
+    updateTask(home, 'demo', id, { depends_on: deps }, { clock });
+    return id;
+  };
+  const free = withDeps('Libre', []);
+  const afterDone = withDeps('Tras hecha', [finished]);
+  const afterOpen = withDeps('Tras abierta', [open]);
+  const afterProgress = withDeps('Tras en curso', [progress]);
+  const afterDropped = withDeps('Tras descartada', [dropped]);
+  const afterMissing = withDeps('Tras inexistente', [finished]);
+  const missingFile = join(home, readTask(home, 'demo', afterMissing).file);
+  writeFileSync(missingFile, readFileSync(missingFile, 'utf8').replace(`  - ${finished}`, `  - ${finished}
+  - WF-99`));
+  const stuck = mk('Parada');
+  logProgress(home, 'demo', stuck, 'Avanzamos: parada.', { blockers: 'Espera' }, clock, true);
+  const proposed = createTask(home, 'demo', { title: 'Propuesta' }, 'mcp', clock).task.id;
+  const afterBroken = withDeps('Tras ilegible', [finished]);
+  const afterBrokenAndDone = withDeps('Tras ilegible y hecha', [finished]);
+  for (const id of [afterBroken, afterBrokenAndDone]) {
+    const file = join(home, readTask(home, 'demo', id).file);
+    writeFileSync(file, readFileSync(file, 'utf8').replace(`  - ${finished}`, id === afterBroken ? '  - WF-90' : `  - WF-90
+  - ${finished}`));
+  }
+  writeFileSync(join(home, 'projects', 'demo', 'tasks', 'WF-90-rota.md'), 'sin frontmatter');
+  const { tasks, unreadable } = listTasks(home, 'demo');
+  assert.equal(unreadable.length, 1);
+  const byId = new Map(tasks.map((x) => [x.id, x]));
+  const ready = (id: string) => isReady(byId.get(id) as never, byId, unreadable);
+  assert.deepEqual(
+    [free, afterDone, afterMissing, open, finished].map(ready),
+    [true, true, true, true, false],
+  );
+  assert.deepEqual(
+    [progress, dropped, stuck, proposed, afterOpen, afterProgress, afterDropped, afterBroken, afterBrokenAndDone].map(ready),
+    [false, false, false, false, false, false, false, false, false],
+  );
+  const order = tasks.filter((x) => ready(x.id)).sort(compareReady).map((x) => x.id);
+  assert.deepEqual(order, [...order].sort((a, b) => Number(a.split('-')[1]) - Number(b.split('-')[1])));
+  updateTask(home, 'demo', open, { priority: 'low' }, { clock });
+  updateTask(home, 'demo', free, { priority: 'high' }, { clock });
+  const reread = listTasks(home, 'demo').tasks.filter((x) => ready(x.id));
+  assert.deepEqual(reread.sort(compareReady).slice(0, 1).map((x) => x.id), [free]);
+  assert.equal(reread.sort(compareReady).at(-1)?.id, open);
 });
 
 test('WAY-14: tags are validated (rejected, never normalised), written by create and update, [] removes the key', (t) => {

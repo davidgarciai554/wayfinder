@@ -204,7 +204,7 @@ Cuando algo falla (compilación, pruebas, análisis, ejecución o un comportamie
 
 ### Listar tareas
 
-`wf_list` lista hasta 200 tareas; por defecto, las pendientes, en curso y propuestas. Filtra por estado (`status`), prioridad (`priority`: `low`, `medium`, `high`), etiqueta (`tag`: las tareas con alguna de las etiquetas pedidas) y texto del título (`query`: literal, sin distinguir mayúsculas); los filtros se combinan. Si hay más coincidencias, termina con «… y N tareas más».
+`wf_list` lista hasta 200 tareas; por defecto, las pendientes, en curso y propuestas. Filtra por estado (`status`), prioridad (`priority`: `low`, `medium`, `high`), etiqueta (`tag`: las tareas con alguna de las etiquetas pedidas) y texto del título (`query`: literal, sin distinguir mayúsculas); los filtros se combinan. Con `ready: true` lista solo las tareas **listas para empezar** (en `todo`, sin bloqueo manual y con todas sus dependencias en `done`; una dependencia ilegible la impide, una inexistente no), de mayor a menor prioridad y, a igual prioridad, la más antigua primero; ya implica `status` `todo`, así que no se combina con `status`. En la web, la casilla «Solo listas para empezar» hace lo mismo y se guarda por proyecto. Si hay más coincidencias, termina con «… y N tareas más».
 
 ### Etiquetas
 

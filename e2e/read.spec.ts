@@ -216,6 +216,38 @@ test.describe('web board (read-only)', () => {
     await expect(page.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Usar la base' }) })).toContainText('Blocked by DEP-1');
   });
 
+  test('WAY-42: «Solo listas para empezar» works by keyboard, sorts by priority, says it is on and is kept per project', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/#/listas/board');
+    await expect(page.locator('.card')).toHaveCount(7);
+    const toggle = page.getByLabel('Solo listas para empezar');
+    await toggle.focus();
+    await page.keyboard.press('Space');
+    const note = page.locator('.board-area').getByRole('status');
+    await expect(note.locator('span')).toHaveText('Filtro activo: listas para empezar. Tareas visibles: 3.');
+    await expect(toggle).toBeChecked();
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('.card .card-title')).toHaveText(['Lista alta', 'Libre por hecha', 'Lista baja']);
+    await expect(page.locator('#col-proposed')).toHaveCount(0);
+    await expect(page.locator('.jump a')).toHaveCount(1);
+
+    // Combined with the tag filter.
+    await page.getByLabel('Etiqueta', { exact: true }).selectOption('web');
+    await expect(note.locator('span')).toHaveText('Filtros activos: listas para empezar y etiqueta «web». Tareas visibles: 2.');
+    await expect(page.locator('.card .card-title')).toHaveText(['Lista alta', 'Lista baja']);
+
+    await page.reload();
+    await expect(page.getByLabel('Solo listas para empezar')).toBeChecked();
+    await page.getByRole('button', { name: 'Quitar filtros' }).click();
+    await expect(page.locator('.board-area').getByRole('status')).toHaveCount(0);
+    await expect(page.getByLabel('Solo listas para empezar')).not.toBeChecked();
+    await expect(page.locator('.card')).toHaveCount(7);
+
+    // Another project keeps its own choice.
+    await page.goto('/#/dependencias/board');
+    await expect(page.getByLabel('Solo listas para empezar')).not.toBeChecked();
+  });
+
   test('WAY-14: tags show as a named list on the card and the detail; the tag filter works by keyboard and says it is on', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/#/etiquetas/board');

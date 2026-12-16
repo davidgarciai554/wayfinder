@@ -107,6 +107,22 @@ createTask(E2E_HOME, 'etiquetas', { title: 'Sin etiquetas' }, 'web', clock);
 const droppedTag = createTask(E2E_HOME, 'etiquetas', { title: 'Idea descartada', tags: ['mcp'] }, 'web', clock).task.id;
 setStatus(E2E_HOME, 'etiquetas', droppedTag, 'discarded', 'mcp', { note: 'Ahora no.', clock });
 
+// Ready to start (WAY-42): its own project. Ready: Lista alta, Libre por hecha, Lista baja (in that order).
+createProject(E2E_HOME, { slug: 'listas', name: 'listas', idPrefix: 'LIS', localPath: 'D:/listas' });
+const baseDep = createTask(E2E_HOME, 'listas', { title: 'Lista baja', priority: 'low', tags: ['web'] }, 'web', clock).task.id;
+createTask(E2E_HOME, 'listas', { title: 'Lista alta', priority: 'high', tags: ['web'] }, 'web', clock);
+const waits = createTask(E2E_HOME, 'listas', { title: 'Espera a otra' }, 'web', clock).task.id;
+updateTask(E2E_HOME, 'listas', waits, { depends_on: [baseDep] }, { clock });
+const finishedDep = createTask(E2E_HOME, 'listas', { title: 'Dependencia hecha' }, 'web', clock).task.id;
+setStatus(E2E_HOME, 'listas', finishedDep, 'in-progress', 'mcp', { trivial: true, note: 'Prueba e2e.', clock });
+setStatus(E2E_HOME, 'listas', finishedDep, 'done', 'mcp', { clock });
+const freed = createTask(E2E_HOME, 'listas', { title: 'Libre por hecha', tags: ['docs'] }, 'web', clock).task.id;
+updateTask(E2E_HOME, 'listas', freed, { depends_on: [finishedDep] }, { clock });
+const stuckReady = createTask(E2E_HOME, 'listas', { title: 'Parada a mano' }, 'web', clock).task.id;
+logProgress(E2E_HOME, 'listas', stuckReady, 'Avanzamos: la tarea queda bloqueada.', { blockers: 'Espera una clave.' }, clock, true);
+const running = createTask(E2E_HOME, 'listas', { title: 'Ya en curso' }, 'web', clock).task.id;
+setStatus(E2E_HOME, 'listas', running, 'in-progress', 'mcp', { trivial: true, note: 'Prueba e2e.', clock });
+
 // History plan: a task with progress entries on two days and a task written before histories existed.
 createProject(E2E_HOME, { slug: 'historial', name: 'historial', idPrefix: 'HIS', localPath: 'D:/historial' });
 const memory = createTask(E2E_HOME, 'historial', { title: 'Filtro con memoria', body: 'Descripción de la tarea.' }, 'web', () => new Date('2026-10-19T08:00:00')).task.id;

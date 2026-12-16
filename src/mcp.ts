@@ -36,7 +36,7 @@ import { ERROR_ID_RE, getHome } from './store/paths.ts';
 import { declineRegistration, registerByOrder } from './store/register.ts';
 import { findRepoRoot, makePlanExists, resolveProject, rootKey, suggestRegistration } from './store/resolve.ts';
 import { reviewTask } from './store/review.ts';
-import { createTask, dependencyStates, isBlocking, listTasks, logProgress, MAX_HISTORY_FIELD, MAX_TITLE, readTask, readTaskForWrite, setStatus, updateTask, type Task } from './store/tasks.ts';
+import { compareReady, createTask, dependencyStates, isBlocking, isReady, listTasks, logProgress, MAX_HISTORY_FIELD, MAX_TITLE, readTask, readTaskForWrite, setStatus, updateTask, type Task } from './store/tasks.ts';
 import { flatten, neutralize } from './store/text.ts';
 import { historyEntry, historyIndex, MAX_DAYS, MAX_RESULTS, search, timeline } from './store/memory.ts';
 import { isStatus, PRIORITIES, STATUSES } from './store/transitions.ts';
@@ -355,18 +355,21 @@ export function createWayfinderServer(ctx: McpContext): McpServer {
         'List the tasks of the project, up to 200. By default: todo, in-progress and proposed (proposed ideas are NOT approved). ' +
         'Filters, combined: status, priority (low, medium, high), tag (tasks with any of these tags, shown as #tag) and query (literal text in the title, case-insensitive). ' +
         'A task blocked with wf_log shows "blocked: reason"; one waiting for another task shows "blocked by ID". ' +
-        'A task whose status this version does not know (written by a newer one) is always listed, whatever the status filter, and is read only.',
+        'A task whose status this version does not know (written by a newer one) is always listed, whatever the status filter, and is read only. ' +
+        'ready: true lists only the tasks ready to start (todo, not blocked, every dependency done), highest priority first and then oldest; it already implies status todo, so it cannot be combined with status, and it hides unknown-status tasks. A ready todo still needs an approved plan (or trivial) before work starts.',
       inputSchema: z.object({
         project,
         status: z.array(z.enum(STATUSES)).optional(),
         priority: z.array(z.enum(PRIORITIES)).optional(),
         tag: z.array(z.string().max(30)).max(10).optional(),
         query: z.string().min(1).max(100).optional(),
+        ready: z.boolean().optional(),
       }),
     },
     async (args) =>
       run(() => {
         const { project: p } = resolved(args.project);
+        if (args.ready && args.status) throw new WayfinderError('mcp.list.readyWithStatus', {});
         const wanted = new Set(args.status ?? ['in-progress', 'todo', 'proposed']);
         const priorities = args.priority?.length ? new Set<string>(args.priority) : null;
         const tags = args.tag?.length ? new Set<string>(args.tag) : null;
@@ -374,16 +377,17 @@ export function createWayfinderServer(ctx: McpContext): McpServer {
         const needle = args.query?.toLowerCase();
         const { tasks, unreadable } = listTasks(home, p.slug);
         // The status filter can only name the statuses this version knows: the others are always shown.
+        const byId = new Map(tasks.map((t) => [t.id, t]));
         const matching = tasks
-          .filter((x) => !isStatus(x.status) || wanted.has(x.status))
+          .filter((x) => (args.ready ? isReady(x, byId, unreadable) : !isStatus(x.status) || wanted.has(x.status)))
           .filter((x) => !priorities || priorities.has(x.priority))
           .filter((x) => !tags || x.tags.some((tag) => tags.has(tag)))
           .filter((x) => !needle || x.title.toLowerCase().includes(needle));
+        if (args.ready) matching.sort(compareReady);
         const shown = matching.slice(0, MAX_TASK_LIST);
-        const byId = new Map(tasks.map((t) => [t.id, t]));
         const outside = modifiedOutsideAmong(home, `projects/${p.slug}/tasks`, shown.map((x) => x.file));
         // WAY-39: titles and unreadable-file reasons come from the data folder, so both are untrusted.
-        const lines = shown.length ? [UNTRUSTED_TASKS, neutralize(shown.map((x) => line(x, byId, outside)).join('\n')), UNTRUSTED_CLOSE] : [tr('mcp.noTasks')];
+        const lines = shown.length ? [UNTRUSTED_TASKS, neutralize(shown.map((x) => line(x, byId, outside)).join('\n')), UNTRUSTED_CLOSE] : [tr(args.ready ? 'mcp.list.noReady' : 'mcp.noTasks')];
         if (matching.length > shown.length) lines.push(tr('mcp.list.more', { count: matching.length - shown.length }));
         if (unreadable.length) {
           const rows = unreadable.map((u) => tr('mcp.unreadable', { file: u.file, reason: flatten(u.reason, 120) }));
