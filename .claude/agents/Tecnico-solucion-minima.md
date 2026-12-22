@@ -58,3 +58,6 @@ Detente en la primera opción que cumpla el objetivo:
 ```
 
 La propuesta debe poder ser cuestionada por el negador y validada por calidad. No escribas pasos de implementación finales.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

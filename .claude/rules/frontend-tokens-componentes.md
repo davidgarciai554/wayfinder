@@ -1,6 +1,8 @@
+---
+paths:
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+---
 # Tokens y componentes frontend
-
-> Regla de proyecto. Copia este archivo en `.claude/rules/frontend-tokens-componentes.md` junto con `frontend-design.md`.
 
 ## Antes de modificar
 

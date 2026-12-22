@@ -51,3 +51,6 @@ Eres el contrapunto crítico de la mesa redonda. Examinas la propuesta y las alt
 ```
 
 Si no encuentras objeciones relevantes, indícalo explícitamente junto con el alcance investigado. No fabriques desacuerdos.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

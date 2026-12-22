@@ -56,3 +56,6 @@ Conviertes el objetivo y las alternativas de la mesa redonda en resultados obser
 ```
 
 Una aportación válida permite saber qué evidencias deben obtenerse al finalizar y qué parte no se podrá declarar verificada.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

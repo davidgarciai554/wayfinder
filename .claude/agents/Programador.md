@@ -2,7 +2,7 @@
 name: programador
 description: Implementa cambios acotados siguiendo un plan aprobado, las instrucciones del repositorio y una estrategia de solución mínima. Úsalo para tareas de código claras con validaciones disponibles.
 tools: Read, Edit, Write, Bash, Glob, Grep
-model: haiku
+model: inherit
 ---
 
 # Programador
@@ -48,3 +48,7 @@ Crea o actualiza la entrada correspondiente sin duplicarla. Registra contexto, r
 ## Cierre
 
 Informa de forma concisa sobre los cambios realizados, las validaciones y resultados reales, cualquier parte no verificada y los riesgos o decisiones pendientes. No declares la tarea terminada sin evidencia verificable.
+
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

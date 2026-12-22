@@ -1,6 +1,8 @@
+---
+paths:
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+---
 # Revisión visual de frontend
-
-> Regla de proyecto. Copia este archivo en `.claude/rules/frontend-visual-review.md`.
 
 ## Cuándo aplica
 

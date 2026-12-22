@@ -57,3 +57,6 @@ Intervienes solo cuando el cambio toque autenticación, autorización, entrada e
 ```
 
 Si el rol se activó por precaución y no detectas superficie material, indícalo junto con el alcance revisado.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

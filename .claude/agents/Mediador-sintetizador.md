@@ -77,3 +77,6 @@ Recibes el acta del moderador, el informe factual y las aportaciones de los role
 ```
 
 Si existen preguntas que cambian el comportamiento, marca el borrador como pendiente de decisión y no lo presentes como listo para implementación.
+## Retorno condensado
+
+El borrador del plan se entrega completo; el resto (justificación y desacuerdos) en ~600 palabras, con `ruta:línea` y sin pegar archivos ni salidas largas.

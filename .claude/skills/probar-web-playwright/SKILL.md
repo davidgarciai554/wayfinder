@@ -42,7 +42,7 @@ Antes de crear o actualizar un baseline, define:
 - relación con una decisión de `DESIGN.md`;
 - responsable de revisión de la imagen inicial o de la diferencia.
 
-Una diferencia visual es una señal para investigar: no ejecutes una actualización masiva ni aceptes un baseline nuevo sin revisar el diff, el flujo y la decisión de diseño correspondiente.
+Modificar pruebas o baselines del cambio en curso exige aprobación explícita y revisión del diff; para arrancar y recorrer la app completa usa `/verificar`. Una diferencia visual es una señal para investigar: no ejecutes una actualización masiva ni aceptes un baseline nuevo sin revisar el diff, el flujo y la decisión de diseño correspondiente.
 
 ## Ejecución y cierre
 
