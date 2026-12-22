@@ -1,6 +1,8 @@
+---
+paths:
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+---
 # Diseño frontend
-
-> Regla de proyecto. Copia este archivo en `.claude/rules/frontend-design.md` para aplicarlo a las sesiones de Claude Code del repositorio.
 
 ## Fuente de verdad
 

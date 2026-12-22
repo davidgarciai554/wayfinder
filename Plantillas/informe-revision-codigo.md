@@ -34,7 +34,7 @@
 - **Límite:** lo no revisado o no demostrado.
 - **Seguridad y datos:** no aplicable | requiere auditoría especializada, con motivo.
 
-> Repite el bloque por cada hallazgo. El conteo del veredicto debe coincidir exactamente con los bloques enumerados.
+> Repite el bloque por cada hallazgo. El conteo del veredicto incluye todos los hallazgos: enumera todos los P0–P2 y como máximo 5 P3; si hay más P3, añade una línea «P3 adicionales: <número>, <resumen>».
 
 ## Observaciones e hipótesis no confirmadas
 

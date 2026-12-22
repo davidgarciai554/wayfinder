@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@davidgarciai554/batclaude",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "managedSurfaces": [
     ".claude",
     "Plantillas",
@@ -11,116 +11,104 @@
   ],
   "files": [
     {
-      "path": ".claude/agents/Accesibilidad-experiencia.md",
-      "sha256": "93b0a99dc7bb0133f0add126199ff161bd12f2883bfde72120e86bbd91abc4c2"
+      "path": ".claude/rules/calidad-de-pruebas.md",
+      "sha256": "bae002507949da3ef62229e06da54b3aad84194ef846c384479e3799ceae973f"
     },
     {
-      "path": ".claude/agents/Analista-repositorio.md",
-      "sha256": "7a28a3136aeaaa8e44b7bfcf553e6f902cd40c8cb01b4b74f97b38e93aa4a710"
-    },
-    {
-      "path": ".claude/agents/Calidad-validacion.md",
-      "sha256": "404f47fd2f72e54c66f361d81957e4df969a5f96b128c41d4bda6d24f0e7232c"
-    },
-    {
-      "path": ".claude/agents/Idealista.md",
-      "sha256": "edb3b55a3d2b04d9b502937f2d741d98eec1f49f0bad34ada1587c3f588407bf"
-    },
-    {
-      "path": ".claude/agents/Mediador-sintetizador.md",
-      "sha256": "c46760fb97acb8792623bd7b8a917b9cebba907c510f5408e55b19f5777b4115"
-    },
-    {
-      "path": ".claude/agents/Moderador.md",
-      "sha256": "56e5d05bf849250b86cbe6f123a0c43a98b55dff0a081b20c0b1fa62eb6a150c"
-    },
-    {
-      "path": ".claude/agents/Negador.md",
-      "sha256": "76749730ebf16d50b69adf71c4393e862bf8b49fc36e566c475fa9ae76fdf360"
-    },
-    {
-      "path": ".claude/agents/Programador.md",
-      "sha256": "79c6848dab3f392c93e9f30150c1747def2d056b886fe0feacdbbf43a9cb79aa"
-    },
-    {
-      "path": ".claude/agents/Representante-funcional.md",
-      "sha256": "69c3b5fb5eb19800c4b69d7fe4a6523537c1267182671e9bbdacfeadf0621813"
-    },
-    {
-      "path": ".claude/agents/Revisor-codigo.md",
-      "sha256": "aee07d44a623e43df60c9f5f5c64f81b3a039e35d3f5ca070959888735fc3a2b"
-    },
-    {
-      "path": ".claude/agents/Seguridad-datos.md",
-      "sha256": "5aa21aa37f2b1e411d1532eeee4688d7bc30fdfd2568ba98cb7fb4a8dc77368e"
-    },
-    {
-      "path": ".claude/agents/Tecnico-solucion-minima.md",
-      "sha256": "28b44293cc835cf23e07ae5ef07f34a2db8d4033a73aec283050b17f0ebcaddd"
+      "path": ".claude/rules/clasificacion-y-cierre.md",
+      "sha256": "016ac32a6c4b26a2979b18d47305beac89dd043ece4b1fb9926032dea7f2a65b"
     },
     {
       "path": ".claude/rules/compatibilidad-y-contratos.md",
-      "sha256": "7dd47e27ce15ed210c64fb258c457fd9a84f992d2a865333fcda981531845d52"
+      "sha256": "2e718d43526b032ab1ecd3a69a1aae3d9789d9c318d250833c7e7d483d8dedf9"
     },
     {
       "path": ".claude/rules/contexto-e-instrucciones-no-confiables.md",
-      "sha256": "ffe4734c1854b038c20e949c8bb5a7b754f53f2057f4f7dc2c43dfe9c0789c78"
+      "sha256": "3eab9fd095eda8a35675c9ef327fa538f7b7bf71e17e07553c122f0ddb705a6b"
     },
     {
       "path": ".claude/rules/desarrollo-y-evidencia.md",
-      "sha256": "7c0eb12948a717a32b2d99a97493a05f2f9165d6549cde4a8ea911b2a6d48925"
+      "sha256": "34ced9d5473026a53a2edc570f64e81844e76beb3f47548cabec9c4486621fdd"
     },
     {
       "path": ".claude/rules/frontend-accesibilidad.md",
-      "sha256": "08375811f268a7b95ae781b91f7faf87b37b2dabcc4073a65925c3d9413a5173"
+      "sha256": "954e149d8eb80941ef8fc5e135a226b967e2e3351321218fd8c23c2364782d23"
     },
     {
       "path": ".claude/rules/frontend-design.md",
-      "sha256": "49113efba02e73dd468ef4fb2dd25e07e8a4dcb92f7fc24178ca7f070b251e56"
+      "sha256": "85eb9704aa9d156c2a88e2cb56b5707ad79467dc606eaafc96b4269394a165a6"
     },
     {
       "path": ".claude/rules/frontend-regresion-visual.md",
-      "sha256": "896d9dfcbbb092424b986a86d5eae74ceb17a90270d1951c6e6986bf67535021"
+      "sha256": "546b06fa836a3b8446ae2ae6bcadff979937f7b3b15827eabd7be2d8c8b0b4fe"
     },
     {
       "path": ".claude/rules/frontend-tokens-componentes.md",
-      "sha256": "7e911905f14cbc3f98e273342583c7a2287356be08c9526b6d25e0bace2bff6e"
+      "sha256": "d3ebe1a92dec34d9ac0e68e9ae95eb288751083289e6740d7da8fafdb694f4ad"
     },
     {
       "path": ".claude/rules/frontend-visual-review.md",
-      "sha256": "203d7e09b9bd22e141755e420d5441608cd53bd5db79901020c21c1af2edd863"
+      "sha256": "50ccda92156a17a88c8a383c6208a1cac447c9096fbf79cf023c3ad6919ea879"
     },
     {
       "path": ".claude/rules/git-y-operaciones-sensibles.md",
-      "sha256": "91ee0aaceb69c880a392e82b345dfb2443304270409dc1cacaf55c00365b71f9"
+      "sha256": "eaf8a7d0bcc272fe709a426a0c2bb3e069099eed23f55590051cb8149c8137b6"
+    },
+    {
+      "path": ".claude/rules/orquestacion.md",
+      "sha256": "33f05e8bb49789723e6fcafa3d2fcec3d42689a9d0dcdd916089aebf8381a9f8"
     },
     {
       "path": ".claude/rules/pruebas-y-validacion.md",
-      "sha256": "5ef3b6c5375ed6adce49abe0f4b52df08e7b9b9bcc823381e8b41edf779c6d23"
+      "sha256": "2110086aaab10924cb3a1dbfc67353841170a5d1d74db32c18015fb8072171ce"
     },
     {
       "path": ".claude/rules/seguridad-y-datos.md",
-      "sha256": "e5cdf79fd3610828c12648226a65588cd9221bf340bbf1c33ed6ddd3f7d5e732"
+      "sha256": "50615cf220652f225ab55c55e207d95479b014a03b290c6f742cbcb665dc76ca"
     },
     {
       "path": ".claude/rules/seleccion-y-aviso-de-skills.md",
-      "sha256": "da29468233ba381935b27bfa99d445ab640ac360e6b97367ed55c9b4c32632d8"
+      "sha256": "e8f6ff085001817d768b9bd46fdcb62cc1ce5543aadef94a4812a5b7b2600d79"
+    },
+    {
+      "path": ".claude/skills/auditar-accesibilidad-front/Referencias/areas-y-hallazgos.md",
+      "sha256": "435c74b1db7c915a2aa671acc1f06df83c73ece3a668496fda4c207175540514"
     },
     {
       "path": ".claude/skills/auditar-accesibilidad-front/SKILL.md",
-      "sha256": "996e16a006413421c1b640926a558de621d09b4b17f601c45a82f0aa02b018fe"
+      "sha256": "9c295ebcc8e1f30ad4398d360cbac68220c3c6d0eb6abade5a2086d6c203ccfa"
+    },
+    {
+      "path": ".claude/skills/auditar-deuda-visual/Referencias/categorias-y-hallazgos.md",
+      "sha256": "039fdd6d7d583d49da936364e1e22ed026014f4fe3a7f6fa3675a5bc8530030f"
     },
     {
       "path": ".claude/skills/auditar-deuda-visual/SKILL.md",
-      "sha256": "9db7ead73fdd2443be3988078ece81d4b158a41f8964aa600f55f4bc99b1f1b0"
+      "sha256": "0590565efd5467ccbb0a8f68269e99e693fb5a47223bc4a6beffd66a89c81fd9"
+    },
+    {
+      "path": ".claude/skills/auditar-seguridad-datos/Referencias/categorias-y-hallazgos.md",
+      "sha256": "6d4f4d8961f4f42981e7fadb56bc86b32152c95a9da3736392c4228264565d73"
     },
     {
       "path": ".claude/skills/auditar-seguridad-datos/SKILL.md",
-      "sha256": "1bddc1eecfe9d68a46c46a5c028a34e84151f7bd2a2793cc65ed814610efefab"
+      "sha256": "ac8f87c0bc1e17caf93a9604cfca68058c915079df16f517b88f7d0395537e21"
+    },
+    {
+      "path": ".claude/skills/diagnosticar-fallo/Referencias/bucles-de-realimentacion.md",
+      "sha256": "c6b0b42c7a69ba7159872ed2c44bdaf1dae860aa232debee7e761d798fa8326e"
+    },
+    {
+      "path": ".claude/skills/diagnosticar-fallo/SKILL.md",
+      "sha256": "2973b4d97e3db4d17655f7fdb72ef11323ce24cd44ff3534e2b5a3e770b55d6a"
+    },
+    {
+      "path": ".claude/skills/entregar/SKILL.md",
+      "sha256": "6c77f9327ccf3284409f6132761e2b0e2173e3511e8817b4b1e3796b918c702e"
     },
     {
       "path": ".claude/skills/implementar-front/SKILL.md",
-      "sha256": "9ec9eb241259cf305370e0b2659dca585d87d4d80713bc9d4ed8da56000fff4c"
+      "sha256": "e55ce9e14e4652ff8aa08b4ae69a5feb6896c0cc7515a3d746a05d11a4a9a561"
     },
     {
       "path": ".claude/skills/iniciar-front/Plantillas/DESIGN.md",
@@ -140,11 +128,15 @@
     },
     {
       "path": ".claude/skills/iniciar-front/SKILL.md",
-      "sha256": "a125004d0909090dccf4a56b2d43ce71c8797ee1d87e3bc20c4cd058cdc5f596"
+      "sha256": "19c943e31f3d420c995054bafe7863f30da5f27c242159b3c7c3252d9502762f"
+    },
+    {
+      "path": ".claude/skills/optimizar-rendimiento-front/Referencias/categorias-y-hallazgos.md",
+      "sha256": "e531ba736d83dcf550daca1de05f98eda4ec822abcce36e6960867a38ffab968"
     },
     {
       "path": ".claude/skills/optimizar-rendimiento-front/SKILL.md",
-      "sha256": "a0e30619f9e3715cc8a2c8c0eb335aa3b675135944764a01daf8a9c289fd266f"
+      "sha256": "d715be81f8f8c0e31758fb28ff4297794efbfbd8165da86e05b08bcd03f9c38e"
     },
     {
       "path": ".claude/skills/probar-web-playwright/Referencias/regresion-visual.md",
@@ -152,11 +144,135 @@
     },
     {
       "path": ".claude/skills/probar-web-playwright/SKILL.md",
-      "sha256": "6a327e4a7a77651ea37189e1c5f4e3496403ab30ae6842fd0dff2282f75e83f5"
+      "sha256": "67d4677a6277aeb3e6ca889969b107a109b581309f84a7d170a4d0c7dddc4106"
     },
     {
       "path": ".claude/skills/revisar-codigo/SKILL.md",
-      "sha256": "ce43122988b20d2d2867ec56578945903c4472e4c4b04e45d511a5ed76fd98bb"
+      "sha256": "34a75bfce08b2d532f7da4619d3ecc7872caaf8a24f0635f4dbbd92bde108ff6"
+    },
+    {
+      "path": ".claude/skills/sesiones-paralelas/SKILL.md",
+      "sha256": "2260b23559acd4f26c2aba7ef046584d1ff89b4352da399f39c1f58ba4df93b2"
+    },
+    {
+      "path": ".claude/skills/torneo-y-critico/Referencias/critico-por-tipo.md",
+      "sha256": "7981e7975224c5190211e5c5307804db1f181ff1b7d3913407cfc78292641216"
+    },
+    {
+      "path": ".claude/skills/torneo-y-critico/SKILL.md",
+      "sha256": "ded678079286f6ade426f259be27a3512935fe9db04e22f992d6d54bca96039a"
+    },
+    {
+      "path": ".claude/skills/verificar/Referencias/tipos-de-prueba.md",
+      "sha256": "f46d51cb107b6f96da37f756c6ee66e02f947922384119473ad6f094e7da21bf"
+    },
+    {
+      "path": ".claude/skills/verificar/SKILL.md",
+      "sha256": "74587d5d21309284e5915943dfd69125e8884b0dd730aebeccaa3c699f0615f7"
+    },
+    {
+      "path": ".claude/agents/Accesibilidad-experiencia.md",
+      "sha256": "2a9ac470f6fb573d552b36cd39292ddd3bb8bbdb337190933fd918aa934d05ce"
+    },
+    {
+      "path": ".claude/agents/Analista-repositorio.md",
+      "sha256": "637768741360f685c886bc40fca18d9080519d663a547ae36bcc2f23439b1374"
+    },
+    {
+      "path": ".claude/agents/Arquitecto.md",
+      "sha256": "4fe214c2840f5c094057613051620847ce8e6131456fba67e4c2deaf7fc56fcb"
+    },
+    {
+      "path": ".claude/agents/Calidad-validacion.md",
+      "sha256": "048293a0e44d4875837de962910a12d603a47f7d2c2e926317a4c82e49580f96"
+    },
+    {
+      "path": ".claude/agents/Critico-ciego.md",
+      "sha256": "8c17fce7b12fafe1fe47dafc94ed4a9611a69028b8a88b4aab136b7641d54122"
+    },
+    {
+      "path": ".claude/agents/Depurador.md",
+      "sha256": "0711a4a6334c8b5694c9bab8bb77f4309666247b66daf90c89464c301d91ba16"
+    },
+    {
+      "path": ".claude/agents/Devops.md",
+      "sha256": "e38008fd18477cf2207701c9fc49e1c32a4eef6a9240d558c7d63f38579aaa3e"
+    },
+    {
+      "path": ".claude/agents/Documentador.md",
+      "sha256": "9902f745455fa382f4962e5a8dc19858e830c8e3bc1e378acc2652880ddc6098"
+    },
+    {
+      "path": ".claude/agents/Frontend.md",
+      "sha256": "f1067eabd6684ac8236e3c0e2f28c4ad13c3b37f3b58b27233ff19b5201d3586"
+    },
+    {
+      "path": ".claude/agents/Idealista.md",
+      "sha256": "ea16734a49ee259d1b0da50b8b8c694e88af5e12689ca482a1265c36482eaf6d"
+    },
+    {
+      "path": ".claude/agents/Investigador.md",
+      "sha256": "5f9d22240963ff49c5c33378541146e20e3632b7de7e54b5ff01bde255afbf0f"
+    },
+    {
+      "path": ".claude/agents/Mediador-sintetizador.md",
+      "sha256": "bd31b7dbec4a2e5b61f50649bdd2ccf7dce2ec6661b0a9a31fe3280e800a0d88"
+    },
+    {
+      "path": ".claude/agents/Moderador.md",
+      "sha256": "c24b9844d15e4f0a4e4c0c0eb3d73dc73eb97d47539b7451c1e0f58d5fd07d8c"
+    },
+    {
+      "path": ".claude/agents/Negador.md",
+      "sha256": "7c1cb8aaf4b25d891d884e1732f049442ac192350238d80ecf93c2c3667ae35e"
+    },
+    {
+      "path": ".claude/agents/Probador.md",
+      "sha256": "e9093167f356fe87eec79a807f83e4e275bc1a511db8be0c4a02e400ba215766"
+    },
+    {
+      "path": ".claude/agents/Programador.md",
+      "sha256": "ffe37f4eeb3191fc6d3f53545d5d0bfcf01f8a9ac4c50a354034b8d18bb30609"
+    },
+    {
+      "path": ".claude/agents/Representante-funcional.md",
+      "sha256": "6590c6672bdec420df260671e7127dbe6ed80326bd2b7ee7045ea73276e95cf8"
+    },
+    {
+      "path": ".claude/agents/Revisor-ciego-plan.md",
+      "sha256": "f7a7ca0dfdc5de30d226f08e68135db60418d93bb47b677eb59fcf8a3431d85a"
+    },
+    {
+      "path": ".claude/agents/Revisor-codigo.md",
+      "sha256": "7b4acba3f644d246cd8e14ea0d0e28a85772a3fd8d586e2e83e9d05f0cd61361"
+    },
+    {
+      "path": ".claude/agents/Seguridad-datos.md",
+      "sha256": "fa3769dbdad9d85a27fc5891e055ac22313c2ef02992271f63d7d6917ca9349d"
+    },
+    {
+      "path": ".claude/agents/Tecnico-solucion-minima.md",
+      "sha256": "eabc7d8aba3645299f552125d684c18616d4906da6a3da2acf00605b3db20ccf"
+    },
+    {
+      "path": ".claude/hooks/aviso-actualizacion.mjs",
+      "sha256": "a7284966e20b539f4afa50c9aad4f52ae51e8185f60e1c43dcda5f831ddca1e3"
+    },
+    {
+      "path": ".claude/hooks/bloquear-git-destructivo.mjs",
+      "sha256": "9a0a479a60793fce2f4d7c70ef4b40369124fea0be1c60ca9a521e16793107b8"
+    },
+    {
+      "path": ".claude/hooks/guardia-worktree.mjs",
+      "sha256": "19780c9d2b45fbfa6a2c57e413c887a4a6e5133abf5114b11d046bb214c34b9a"
+    },
+    {
+      "path": ".claude/settings.json",
+      "sha256": "90d9641efe0f04a8cfca324e4cee751e0d2de9d8d6ec5810f706a86ad7a4f11a"
+    },
+    {
+      "path": "Plantillas/adr.md",
+      "sha256": "4ba888d85cf33b83aaeb39f2b99167f3af52024b0f254d1a5afb58ee5e941eda"
     },
     {
       "path": "Plantillas/componentes-frontend.md",
@@ -164,11 +280,15 @@
     },
     {
       "path": "Plantillas/informe-revision-codigo.md",
-      "sha256": "2e392a03db0afe5a489c2c66db9266ac7bd035daad7b73effaf28d160e533119"
+      "sha256": "6f21c1c3735a2f1f846ed9c3125151e04ed0bdcfd0e242a12b91df37c500ce1a"
     },
     {
       "path": "Plantillas/regresion-visual-playwright.md",
       "sha256": "7f029e1d483ae2502e1504fd89f3acaeeec82404d37f64877b74e05073fd8c36"
+    },
+    {
+      "path": "Plantillas/review-md.md",
+      "sha256": "e78289a1b2441f6aa37dd95aac6210722c8a3a32df43bb042914a897920e9e20"
     },
     {
       "path": "Plantillas/revision-visual-frontend.md",
@@ -180,7 +300,7 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "73bbac3e34058c9efe8f69274331a5aa0d7a13ef493e91afc36a1168ffecb5ca"
+      "sha256": "d0d430ab906d965517cc696bfeb918d93f1438d92af838935af99e366dae35b9"
     },
     {
       "path": "CLAUDE.md",
@@ -188,7 +308,7 @@
     },
     {
       "path": "Proceso - Creación de planes.md",
-      "sha256": "e32f839da065441a4204c96f95feb0e3326082e4238e9a9c0e115bd04bcaebb3"
+      "sha256": "d624b2553ef7322a18ffcd6ceead5a1a94f7fcda6e44306771403c5bbb45075b"
     }
   ]
 }

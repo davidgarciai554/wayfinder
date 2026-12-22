@@ -84,10 +84,16 @@ No sustituyes esa auditoría ni etiquetas toda superficie sensible como P0. Un P
 
 ## Informe y cierre
 
-Usa `Plantillas/informe-revision-codigo.md` cuando exista. El conteo de prioridades debe coincidir con los hallazgos enumerados.
+Usa `Plantillas/informe-revision-codigo.md` cuando exista. El conteo de prioridades incluye todos los hallazgos. Enumera todos los P0–P2 y como máximo 5 P3; los P3 restantes van en una línea con su número.
+
+En una segunda ronda sobre el mismo cambio, revisa solo lo nuevo desde la anterior y no reabras hallazgos cerrados salvo evidencia nueva. Si un hallazgo tiene un disparador legible en el diff y podría repetirse, sugiere el ítem para `REVIEW.md` sin escribirlo.
 
 Si no hay defectos sustentables, declara exactamente:
 
 > **Veredicto: sin hallazgos confirmados dentro de la cobertura declarada.**
 
 Enumera diff/base, contexto y validaciones revisados, áreas no aplicables, bloqueos y el límite de esa conclusión. Si hay bloqueos materiales, usa «sin hallazgos confirmados; cierre limitado por verificaciones pendientes», no un aprobado pleno.
+
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

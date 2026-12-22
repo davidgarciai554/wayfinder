@@ -16,15 +16,21 @@ Se aplica antes de implementar:
 - cambios de arquitectura, dependencias, permisos, datos, integraciones o configuración;
 - cambios que afecten a experiencia de usuario, accesibilidad, seguridad, rendimiento u operación.
 
-No se aplica a consultas, análisis de código sin edición ni cambios claramente triviales y reversibles, como una corrección aislada de texto. Ante la duda, se aplica una versión proporcional y breve del proceso.
+No se aplica a consultas, análisis de código sin edición ni cambios claramente triviales y reversibles, como una corrección aislada de texto. Ante la duda, se aplica una versión proporcional y breve del proceso (clasificación `breve`).
+
+**Cuándo hace falta plan completo.** Con decisión de diseño, riesgo, datos, seguridad, servidor o producción, o interfaz; por ejemplo cambiar permisos o datos de un servicio, migrar la configuración de un servidor o rediseñar una pantalla. Sin ninguno de ellos basta el plan `breve` o nada, por ejemplo renombrar una variable, ajustar un texto de ayuda o añadir una prueba a una función existente.
+
+**La mesa redonda es opcional:** se convoca ante desacuerdo real o varias alternativas razonables, no por defecto. La revisión ciega es una pasada sobre el borrador final; una segunda ronda solo si una P0/P1 cambia el plan de forma material, y solo en las clases `sensible`, `interfaz` y `amplio`.
+
+Commit, push, despliegue, migración destructiva e infraestructura requieren autorización explícita con o sin plan.
 
 ## Límites y garantías
 
-1. La investigación, las aportaciones de roles y el debate de planificación son estrictamente de solo lectura. Sus participantes no crean, modifican ni eliminan artefactos del repositorio objetivo.
+1. La investigación, las aportaciones de roles, el debate de planificación y la revisión ciega del borrador son estrictamente de solo lectura. Sus participantes no crean, modifican ni eliminan artefactos del repositorio objetivo.
 2. Los subagentes investigan y aconsejan; no aprueban ni implementan.
 3. Las afirmaciones sobre el repositorio deben referenciar archivos, símbolos, pruebas, configuración o documentación revisada. Las suposiciones se etiquetan como tales.
 4. Las decisiones de producto, alcance, seguridad, datos, comportamiento incompatible o experiencia de usuario que no puedan inferirse se elevan al usuario.
-5. El plan no habilita por sí solo acciones sensibles. Commit, push, despliegue, migración destructiva o modificación de infraestructura requieren autorización explícita independiente.
+5. El plan no habilita por sí solo acciones sensibles. Commit, push, despliegue, migración destructiva o modificación de infraestructura requieren autorización explícita independiente, salvo la entrega automática (commit, push de la rama de tarea y PR a `developer`) definida en `git-y-operaciones-sensibles.md`.
 6. Ninguna fase posterior comienza sin un plan aprobado explícitamente, excepto si el usuario autoriza expresamente avanzar sin esa aprobación.
 
 ## Entradas requeridas
@@ -58,7 +64,7 @@ La composición normal incluye seis voces. Los roles condicionales se activan po
 | Revisor de seguridad y datos (condicional) | Se activa ante autenticación, autorización, entrada externa, APIs, secretos, datos personales, pagos, archivos, dependencias u operaciones destructivas. | Riesgos, límites de confianza, controles y validaciones de seguridad. |
 | Responsable de accesibilidad y experiencia (condicional) | Se activa ante cambios de interfaz o flujo de interacción. Examina estados vacíos, carga, error, teclado, lector de pantalla, móvil y comprensión. | Requisitos de interacción y accesibilidad comprobables. |
 
-Los perfiles de la mesa redonda están definidos en `Subagentes/`: `Moderador.md`, `Analista-repositorio.md`, `Idealista.md`, `Negador.md`, `Representante-funcional.md`, `Tecnico-solucion-minima.md`, `Calidad-validacion.md`, `Mediador-sintetizador.md`, `Seguridad-datos.md` y `Accesibilidad-experiencia.md`. Este documento mantiene el proceso y sus contratos comunes.
+Los perfiles de la mesa redonda están definidos en `Subagentes/`: `Moderador.md`, `Analista-repositorio.md`, `Idealista.md`, `Negador.md`, `Representante-funcional.md`, `Tecnico-solucion-minima.md`, `Calidad-validacion.md`, `Mediador-sintetizador.md`, `Seguridad-datos.md` y `Accesibilidad-experiencia.md`. Fuera de la mesa, `Revisor-ciego-plan.md` define al revisor de la «Revisión ciega del borrador». Este documento mantiene el proceso y sus contratos comunes.
 
 ## Protocolo de la mesa redonda
 
@@ -72,6 +78,8 @@ El moderador clasifica la tarea por riesgo y selecciona participantes proporcion
 - **Cambio amplio o arquitectónico:** todos los anteriores; puede dividirse en incrementos independientes, pero conserva un único responsable de síntesis.
 
 No se incorporan agentes solo para aumentar el número de opiniones. Cada rol debe aportar información no duplicada.
+
+Los tamaños de `clasificacion-y-cierre.md` son alias de esta clasificación. **Pequeña** equivale a trivial, sin plan. **Mediana** equivale a `breve`, o a `normal`, `interfaz` o `sensible` cuando la superficie lo exige. **Grande** equivale a `amplio`: plan, mesa redonda y, si se decide, el torneo de `torneo-y-critico`. Ante la duda rige la versión breve de «Cuándo se aplica».
 
 ### 2. Informe factual inicial
 
@@ -135,6 +143,26 @@ Esta transición documental no constituye implementación ni autorización adici
 
 El borrador lleva estado y versión. Mientras esté pendiente, los ajustes actualizan ese mismo borrador. Si un plan ya aprobado necesita una desviación material, su contenido aprobado se conserva y se crea un nuevo borrador identificado que referencia el plan y la versión anteriores; ese borrador requiere una aprobación explícita nueva.
 
+## Revisión ciega del borrador
+
+Quien escribe el plan («elefante») conoce todo el contexto y, por eso mismo, comparte sus puntos ciegos con la mesa redonda. Antes de pedir aprobación, el borrador persistido se somete a revisores nuevos («peces dorados») que no han visto la conversación.
+
+**Cuándo y cuántos.** El moderador, o el responsable principal si no hubo mesa, anota la clase en la cabecera del plan (`> Clasificación:`):
+
+- cambio normal, de interfaz o con superficie sensible: 2 revisores, focos (a) y (b);
+- cambio amplio o arquitectónico: 3 revisores, focos (a), (b) y (c);
+- plan proporcional breve: opcional.
+
+Focos: (a) ejecutabilidad y huecos; (b) validación, riesgos y alineación con la solicitud; (c) alcance y alternativas más pequeñas.
+
+**Encargo cerrado.** Cada revisor se lanza por separado con el perfil `revisor-ciego-plan` y recibe exactamente tres datos: la ruta del plan, la solicitud literal del usuario (citada, no resumida) y su foco. Si el perfil no está instalado como subagente, el encargo es el cuerpo de `Subagentes/Revisor-ciego-plan.md` más esos tres datos, lanzado con un tipo de agente de solo lectura. Nunca se lanza con un agente que pueda editar, escribir o ejecutar comandos; si el entorno no ofrece ninguno de solo lectura, se indica en el plan.
+
+**Qué ve y qué no.** El revisor ve el plan completo, decisiones incluidas, porque son el objeto de revisión, y puede leer el repositorio. No recibe la conversación, las aportaciones de la mesa redonda, el razonamiento del responsable ni revisiones anteriores. Hasta cerrar la última ronda, ni la línea `Versión` ni las decisiones resumen hallazgos de rondas anteriores.
+
+**Resolución.** El responsable principal resuelve cada hallazgo en el mismo borrador como incorporado, descartado con motivo o pregunta al usuario. Si una P0/P1 cambia el plan de forma material, sube la versión y puede abrir una segunda ronda con revisores nuevos sobre la versión nueva. El máximo es de 2 rondas. Si tras la ronda 2 queda una P0/P1 sin incorporar, el borrador sigue pendiente hasta que el usuario decida si acepta el riesgo, descarta el hallazgo o pide rehacer el plan; esa decisión se anota en el plan.
+
+**Registro.** Mientras haya rondas por hacer, los hallazgos se conservan en la sesión, no en el plan. Al cerrar la última ronda se escribe la sección `## Revisión ciega` con el encargo literal, los veredictos y la tabla de hallazgos y resoluciones.
+
 ## Contrato del plan resultante
 
 El borrador resultante se persiste obligatoriamente en Markdown, con extensión `.md`, dentro de la carpeta `Planes/` del repositorio objetivo conforme al registro acotado anterior. El nombre del archivo usa la fecha de redacción y un nombre descriptivo de la implementación: `Planes/AAAA-MM-DD-nombre-de-la-implementacion.md`. Se usa la fecha local de creación del plan; el nombre se escribe en minúsculas, con palabras separadas por guiones. Si el repositorio ya define una convención equivalente, se respeta esa convención. Debe contener:
@@ -144,6 +172,7 @@ El borrador resultante se persiste obligatoriamente en Markdown, con extensión 
 
 > Estado: borrador pendiente de aprobación
 > Versión: v1
+> Clasificación: <normal | interfaz | sensible | amplio | breve>
 
 ## Contexto y objetivo
 - Problema u oportunidad:
@@ -184,13 +213,24 @@ El borrador resultante se persiste obligatoriamente en Markdown, con extensión 
 
 ## Desacuerdos residuales
 - <posturas, evidencia y recomendación>
+
+## Revisión ciega
+- Encargo literal:
+- Veredictos por ronda y foco:
+
+| Ronda (versión) | Foco | Prioridad | Hallazgo | Resolución |
+| --- | --- | --- | --- | --- |
 ```
 
 Los pasos deben nombrar rutas o componentes reales cuando ya se conozcan, describir el comportamiento a cambiar y la validación asociada. No son válidos pasos vagos como «actualizar backend» o «añadir pruebas».
 
+## Vocabulario y decisiones duraderas
+
+Si durante la deliberación aparece un término del dominio ambiguo o usado con dos sentidos, el plan fija su definición y propone añadirla al `GLOSSARY.md` del repositorio (término, definición breve, término a evitar). Si una decisión es difícil de revertir, sorprendente sin contexto o fruto de un compromiso real entre alternativas, el plan propone un ADR en `docs/adr/NNNN-titulo.md` con `Plantillas/adr.md`, o la convención equivalente del repositorio. Ambos se escriben como pasos del plan tras su aprobación, no durante la deliberación. Las decisiones ya registradas en ADR no se reabren sin evidencia nueva.
+
 ## Aprobación y transición a implementación
 
-El responsable presenta un resumen del borrador persistido y solicita aprobación explícita. La aprobación debe identificar la ruta y la versión vigentes. Si hay preguntas abiertas que alteran el comportamiento, el alcance, la seguridad, los datos, la compatibilidad o la experiencia, el borrador permanece pendiente y no puede aprobarse.
+El responsable presenta un resumen del borrador persistido y solicita aprobación explícita. La aprobación debe identificar la ruta y la versión vigentes. Si hay preguntas abiertas que alteran el comportamiento, el alcance, la seguridad, los datos, la compatibilidad o la experiencia, el borrador permanece pendiente y no puede aprobarse. Tampoco se presenta un borrador con una P0/P1 de la revisión ciega sin resolver, y el resumen enumera de forma explícita toda P0/P1 descartada y su motivo.
 
 Cuando el usuario aprueba el borrador identificado, el responsable marca su estado como `aprobado` sin cambiar la versión, congela su contenido y conserva el alcance acordado. Guardar o actualizar un borrador no constituye aprobación. Una aprobación ambigua no habilita implementación: debe aclararse el archivo y versión a los que se refiere.
 

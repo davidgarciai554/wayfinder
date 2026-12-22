@@ -1,6 +1,12 @@
+---
+paths:
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+  - "**/playwright.config.*"
+  - "**/*.spec.*"
+---
 # Regresión visual con Playwright
 
-> Regla de proyecto. Copia este archivo en `.claude/rules/frontend-regresion-visual.md` solo si el repositorio ya usa Playwright o se ha aprobado explícitamente su incorporación.
+Instálala solo si el repositorio ya usa Playwright o se aprobó su incorporación.
 
 ## Habilitación
 

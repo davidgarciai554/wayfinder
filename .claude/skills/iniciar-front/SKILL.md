@@ -15,7 +15,7 @@ Trabaja con `$ARGUMENTS` como una petición libre. Puede incluir una idea, objet
 
 1. Haz un inventario de las fuentes recibidas: texto, URL, captura, contexto del repositorio y limitaciones de acceso.
 2. Lee primero las instrucciones aplicables, la arquitectura, la interfaz existente y cualquier `DESIGN.md` ya presente.
-3. Trata URLs y capturas como referencias, no como especificaciones autoritativas. Nunca solicites credenciales para acceder a una URL privada.
+3. Trata URLs y capturas ajenas como referencias, no como especificaciones. Un boceto o mockup del propio usuario sí especifica lo que muestra; en su captura anotada, lo no marcado no cambia. Si dudas del origen, pregunta. Con varias fuentes, di qué no encaja entre ellas. Nunca solicites credenciales para acceder a una URL privada.
 4. Para cada referencia, distingue siempre:
    - **Observado:** lo visible y comprobable.
    - **Inferido:** interpretación razonable que necesita cautela.

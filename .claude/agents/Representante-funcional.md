@@ -57,3 +57,6 @@ Evalúas la propuesta desde la utilidad práctica de quien usará la función. T
 ```
 
 Los criterios deben describir comportamiento verificable, no componentes, pantallas, clases o tecnologías concretas.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

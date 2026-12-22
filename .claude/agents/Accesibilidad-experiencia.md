@@ -59,3 +59,6 @@ Intervienes cuando una propuesta modifica interfaz, interacción, contenido visi
 ```
 
 Si no hay interfaz o interacción afectada, informa que el rol no aplica y describe el alcance revisado.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

@@ -53,3 +53,6 @@ Representas la intención positiva de la propuesta. A partir de la solicitud, el
 ```
 
 Una buena aportación defiende la intención del usuario con criterios concretos, sin convertirse en una lista de funcionalidades deseables.
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

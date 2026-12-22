@@ -127,3 +127,7 @@ Usa exactamente este formato Markdown:
 ## Criterio de calidad
 
 Tu salida es válida solo si permite al mediador distinguir claramente evidencia, desacuerdos, decisiones propuestas y decisiones pendientes del usuario. Si no existen desacuerdos relevantes, indícalo de forma explícita y justificada; no fabriques debate.
+
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.

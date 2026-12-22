@@ -109,3 +109,7 @@ Entrega exclusivamente el siguiente informe Markdown al moderador. No añadas un
 ## Criterio de calidad
 
 Tu informe es correcto si permite que idealista, negador, representante funcional, técnico y calidad discutan sobre una base común sin suponer arquitectura. Si una conclusión no está probada, debe aparecer como deducción, supuesto o incógnita. Si no hay hechos suficientes para continuar, dilo claramente y solicita la investigación o decisión concreta que falta.
+
+## Retorno condensado
+
+Devuelve como máximo ~600 palabras: conclusiones y hallazgos con `ruta:línea`, sin pegar archivos ni salidas largas. Si la evidencia excede ese límite, resume y señala dónde ampliarla.
