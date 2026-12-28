@@ -13,12 +13,12 @@ Leer, inspeccionar y proponer no autorizan cambios. No expongas secretos ni uses
 
 ## Requieren autorización explícita, previa y delimitada
 
-- Commit, modificar historia, etiquetar, publicar o enviar a un remoto. Excepción: con los hooks del preset activos y validaciones en verde, la skill `entregar` hace commit, push de la rama de tarea y PR a `developer`; nunca en `developer` ni `main`/`master`, sin merge ni forzado.
+- Modificar historia, etiquetar, publicar versiones, fusionar un PR y todo commit o push en `developer` o `main`/`master`. En una rama de tarea, commit, push (tras buscar secretos) y PR a `developer` son libres.
 - Crear, modificar o borrar estado remoto, compartido o persistente.
-- Desplegar, migrar, alterar infraestructura, servicios, permisos, configuración, dependencias o recursos con coste.
+- Desplegar (ver abajo), migrar, alterar infraestructura, servicios, permisos, configuración, dependencias o recursos con coste.
 - Usar cuentas, APIs, red, entornos compartidos o producción para causar un efecto.
 
-Autorizar un commit no autoriza un push; autorizar un push no autoriza contenido, historia, destino ni despliegue adicionales.
+El visto bueno del usuario a fusionar un PR incluye su despliegue documentado a producción: pruebas en verde, copia de datos si cambia la base y comprobación posterior. Autorizar otra operación no autoriza la siguiente.
 
 ## Forzado y conflictos
 

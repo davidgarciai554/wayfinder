@@ -44,7 +44,7 @@ Ante un error, consulta primero `ERRORES.md` si existe; una incidencia históric
 
 ## Git y operaciones sensibles
 
-No descartes ni sobrescribas cambios ajenos. No hagas commit ni push sin autorización explícita, salvo la entrega automática de `git-y-operaciones-sensibles.md`; despliegue, migración destructiva e infraestructura la requieren siempre. No versiones secretos ni datos personales. Explica impacto y reversión antes de operar sobre producción o datos persistentes.
+No descartes ni sobrescribas cambios ajenos. Commit, push, PR y despliegue tras fusionar siguen `git-y-operaciones-sensibles.md`; migración destructiva e infraestructura requieren siempre autorización. No versiones secretos ni datos personales. Explica impacto y reversión antes de operar sobre producción o datos persistentes.
 
 ## Dónde leer más (carga bajo demanda)
 

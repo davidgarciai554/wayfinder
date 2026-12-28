@@ -27,7 +27,7 @@ Según el contexto:
 
 ## Entrega
 
-Presenta: **cobertura y contexto** (rutas, flujos, estados, tamaños, datos, entorno, exclusiones); **resumen priorizado** (conteo coherente P0–P3 y de estados de evidencia, bloqueos y hasta cinco correcciones de mayor valor); **hallazgos confirmados** agrupados por causa raíz; **observaciones e hipótesis** con qué las confirmaría; **no aplicable y bloqueado**; **siguiente paso** (decisiones de producto/diseño, dependencia externa, correcciones que requieren plan).
+Presenta: **cobertura y contexto** (rutas, flujos, estados, tamaños, datos, entorno, exclusiones); **resumen priorizado** (conteo coherente P0–P3 y de estados de evidencia, bloqueos y hasta cinco correcciones de mayor valor); **hallazgos confirmados** agrupados por causa raíz; **observaciones e hipótesis** con qué las confirmaría; **no aplicable y bloqueado**; **siguiente paso** (decisiones de producto/diseño, dependencia externa, correcciones que requieren plan; si la causa principal son consultas o API propias, `/diagnosticar-fallo`, si está instalada).
 
 No declares una aplicación «rápida», compatible con una métrica, libre de problemas o adecuada para todos los dispositivos fuera de la cobertura real.
 

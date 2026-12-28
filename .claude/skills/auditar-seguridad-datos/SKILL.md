@@ -1,13 +1,13 @@
 ---
 name: auditar-seguridad-datos
-description: Audita de forma independiente y solo lectura la seguridad y el tratamiento de datos de una superficie existente, con evidencia, prioridades y límites explícitos. Úsala ante cambios o superficies sensibles; no edita ni certifica seguridad.
+description: Audita de forma independiente y solo lectura la seguridad y el tratamiento de datos de una superficie existente, con evidencia, prioridades y límites explícitos. Úsala ante cambios o superficies sensibles, o antes de publicar una web; no edita ni certifica seguridad.
 ---
 
 # Auditar seguridad y datos
 
-Usa `/auditar-seguridad-datos [superficie] [contexto-opcional]` para examinar un cambio, flujo, ruta, API, configuración, archivo, dependencia, componente o tratamiento de datos ya existente. Es **estrictamente de solo lectura**: convierte evidencia en hallazgos priorizados, observaciones y bloqueos; no corrige, aprueba riesgos ni certifica seguridad o conformidad. Instálala en `.claude/skills/auditar-seguridad-datos/`.
+Usa `/auditar-seguridad-datos [superficie] [contexto-opcional]` para examinar un cambio, flujo, ruta, API, configuración, archivo, dependencia, componente o tratamiento de datos ya existente. Es **estrictamente de solo lectura**: convierte evidencia en hallazgos priorizados, observaciones y bloqueos; no corrige, aprueba riesgos ni certifica seguridad o conformidad.
 
-Carga `Referencias/categorias-y-hallazgos.md` al examinar categorías, asignar prioridad o redactar un hallazgo `SEC-<número>`.
+Carga `Referencias/categorias-y-hallazgos.md` al examinar categorías, asignar prioridad o redactar un hallazgo `SEC-<número>`. Web a punto de publicarse o recién publicada: carga `Referencias/antes-de-publicar.md`.
 
 ## Límites estrictos
 

@@ -19,5 +19,6 @@ No introduzcas decisiones de navegación, jerarquía, patrón de interfaz, color
 ## Implementación y cierre
 
 - Usa los tokens, componentes, patrones y antipatrones definidos por el proyecto. No introduzcas valores visuales arbitrarios ni una estética genérica por conveniencia.
+- En formularios, tablas, comparativas y acciones destructivas, consulta «Formularios, datos y acciones» en `.claude/skills/iniciar-front/Referencias/patrones-frontend.md`, si está instalado.
 - Mantén los estados relevantes —carga, vacío, error, éxito, deshabilitado y foco— y el comportamiento adaptable y accesible ya documentados.
 - Antes de finalizar un cambio frontend, realiza la revisión de la aplicación ejecutándose definida en `frontend-visual-review.md` cuando sea viable. Informa qué documento de diseño se consultó, qué decisiones respetaste o actualizaste y qué evidencia visual o funcional se verificó o quedó bloqueada.

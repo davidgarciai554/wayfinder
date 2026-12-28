@@ -5,7 +5,7 @@ description: Entrega automática al cerrar una tarea con validaciones en verde. 
 
 # Entregar
 
-Usa `/entregar` al cerrar una tarea cuyas validaciones han pasado. Cubre únicamente commit, push de la rama de tarea y PR. Despliegues, migraciones, infraestructura, etiquetas, releases y merge siguen requiriendo autorización explícita (`git-y-operaciones-sensibles.md`).
+Usa `/entregar` al cerrar una tarea cuyas validaciones han pasado. Cubre únicamente commit, push de la rama de tarea y PR. Migraciones, infraestructura, etiquetas, releases y merge siguen requiriendo autorización explícita; el visto bueno al merge incluye el despliegue habitual (`git-y-operaciones-sensibles.md`).
 
 ## Ramas
 
