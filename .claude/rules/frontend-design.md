@@ -1,12 +1,12 @@
 ---
 paths:
-  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro,dart}"
 ---
 # Diseño frontend
 
 ## Fuente de verdad
 
-Antes de crear o modificar una interfaz, localiza y lee `docs/design/DESIGN.md` si existe. Para un área con una convención local equivalente, usa el documento que el repositorio designe como fuente de verdad.
+Antes de crear o modificar una interfaz, localiza y lee el documento de diseño del proyecto: `docs/design/DESIGN.md` o, si no existe, `DESIGN.md` en la raíz. Es el mismo que citan las demás reglas y skills de frontend. Para un área con una convención local equivalente, usa el documento que el repositorio designe como fuente de verdad.
 
 No introduzcas decisiones de navegación, jerarquía, patrón de interfaz, color, tipografía, espaciado, radios, sombras, iconografía, imágenes, movimiento ni comportamiento responsive que contradigan ese documento.
 

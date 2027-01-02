@@ -1,16 +1,18 @@
 ---
 paths:
-  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro,dart}"
   - "**/playwright.config.*"
   - "**/*.spec.*"
 ---
-# Regresión visual con Playwright
+# Regresión visual
 
-Instálala solo si el repositorio ya usa Playwright o se aprobó su incorporación.
+Con Playwright en una web; con pruebas de imagen (`matchesGoldenFile`) en Flutter, que ya vienen con `flutter_test`. Playwright, solo si el repositorio ya lo usa o se aprobó su incorporación.
 
 ## Habilitación
 
 Antes de crear pruebas visuales, descubre la configuración real de Playwright, comando, proyectos, navegador, servidor, datos de prueba, autenticación, reportes y baselines. Si no existe una aplicación web reproducible o una configuración Playwright aprobada, no inventes archivos ni dependencias: propone el plan específico para incorporarlos.
+
+En Flutter, las capturas no traen las letras de la app: cárgalas con `FontLoader` antes de pintar, fija tamaño, densidad y reloj, y compáralas siempre en el mismo sistema operativo.
 
 ## Selección y diseño
 

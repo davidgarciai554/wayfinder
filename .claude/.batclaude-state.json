@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@davidgarciai554/batclaude",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "managedSurfaces": [
     ".claude",
     "Plantillas",
@@ -32,23 +32,23 @@
     },
     {
       "path": ".claude/rules/frontend-accesibilidad.md",
-      "sha256": "954e149d8eb80941ef8fc5e135a226b967e2e3351321218fd8c23c2364782d23"
+      "sha256": "5654b7d1a5e8ef44e50fd3b6147853d9d8fed0633bba5d2964ee14339f05ac3b"
     },
     {
       "path": ".claude/rules/frontend-design.md",
-      "sha256": "9359a6bf2a1ac88b868be703c4f836306a016bfac4cd815389fd25853fa511d3"
+      "sha256": "7920e1c48a55b0aaf5453b10af7aa405703e1e1021e2d0387330667f785c8ef3"
     },
     {
       "path": ".claude/rules/frontend-regresion-visual.md",
-      "sha256": "546b06fa836a3b8446ae2ae6bcadff979937f7b3b15827eabd7be2d8c8b0b4fe"
+      "sha256": "19940afc385dfd86415da799560a8ceec1489d9cb55ae78f0808bb3f633a36f2"
     },
     {
       "path": ".claude/rules/frontend-tokens-componentes.md",
-      "sha256": "d3ebe1a92dec34d9ac0e68e9ae95eb288751083289e6740d7da8fafdb694f4ad"
+      "sha256": "a4331d039e0a987c5534810d4cf32b807792e1c6f1e2a89aa65f50e22e73a708"
     },
     {
       "path": ".claude/rules/frontend-visual-review.md",
-      "sha256": "50ccda92156a17a88c8a383c6208a1cac447c9096fbf79cf023c3ad6919ea879"
+      "sha256": "b72a38a2108ebcdf023b1c0bbf10cd40d576bfd38ae63f3f79481091af217912"
     },
     {
       "path": ".claude/rules/git-y-operaciones-sensibles.md",
@@ -112,11 +112,11 @@
     },
     {
       "path": ".claude/skills/entregar/SKILL.md",
-      "sha256": "9f945f0064c0668bbb37742a90cbbab47174aaf94fd5b704aba626004f63a212"
+      "sha256": "ac8dac59eb546217404542ec01bc36588ab1caeb46fc0c01ff93df7c365b16e4"
     },
     {
       "path": ".claude/skills/implementar-front/SKILL.md",
-      "sha256": "e55ce9e14e4652ff8aa08b4ae69a5feb6896c0cc7515a3d746a05d11a4a9a561"
+      "sha256": "b077a2d3bc2993c538630c551a5378dd74181bacf1fd0f03deb7c01599d54ae7"
     },
     {
       "path": ".claude/skills/iniciar-front/Plantillas/DESIGN.md",
@@ -136,7 +136,7 @@
     },
     {
       "path": ".claude/skills/iniciar-front/SKILL.md",
-      "sha256": "19c943e31f3d420c995054bafe7863f30da5f27c242159b3c7c3252d9502762f"
+      "sha256": "92c4534840815f9bf5254d9f7f5426398afbdd5e74efd5a6c2cba4698d4d978a"
     },
     {
       "path": ".claude/skills/optimizar-rendimiento-front/Referencias/categorias-y-hallazgos.md",
@@ -144,7 +144,7 @@
     },
     {
       "path": ".claude/skills/optimizar-rendimiento-front/SKILL.md",
-      "sha256": "ef25159dfb6d628d80daeced1b221625de831b2d5dd047449e3148eda86bcaf4"
+      "sha256": "8f481f9eaec67194836ccf3e71efc8f59b20d0eb7a3ec7d5655725236d89e169"
     },
     {
       "path": ".claude/skills/probar-web-playwright/Referencias/regresion-visual.md",
@@ -152,7 +152,7 @@
     },
     {
       "path": ".claude/skills/probar-web-playwright/SKILL.md",
-      "sha256": "67d4677a6277aeb3e6ca889969b107a109b581309f84a7d170a4d0c7dddc4106"
+      "sha256": "0b4d042e2627dead0c190f5aad253c58444c656319a3c1fe23c2472365a50c48"
     },
     {
       "path": ".claude/skills/revisar-codigo/SKILL.md",

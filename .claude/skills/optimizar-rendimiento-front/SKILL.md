@@ -13,7 +13,7 @@ Carga `Referencias/categorias-y-hallazgos.md` para los estados de evidencia, las
 
 ## Delimita la auditoría
 
-1. Lee instrucciones aplicables, `ERRORES.md` si existe, revisiones previas, `docs/design/DESIGN.md` si existe y los mecanismos locales de ejecución, pruebas y observabilidad.
+1. Lee instrucciones aplicables, `ERRORES.md` si existe, revisiones previas, `docs/design/DESIGN.md` (o `DESIGN.md` en la raíz) si existe y los mecanismos locales de ejecución, pruebas y observabilidad.
 2. Identifica superficie y tarea: ruta, flujo, componente, estados, tamaños, datos permitidos y prioridad. Si piden «toda la aplicación», propone un conjunto representativo y declara exclusiones; no afirmes rendimiento global.
 3. Descubre la vía real de observación (entorno ejecutable, URL, sesión permitida, datos, navegador, métricas, trazas, pruebas o evidencia existente). No presupongas framework, red, navegador ni herramienta.
 4. Registra el contexto que realmente podrás revisar: escenario, entorno, estado, tamaños, datos, evidencia y límites.

@@ -1,12 +1,12 @@
 ---
 paths:
-  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro,dart}"
 ---
 # Revisión visual de frontend
 
 ## Cuándo aplica
 
-Tras un cambio que altere interfaz, interacción, contenido visible, estado, comportamiento adaptable o accesibilidad, revisa el resultado en la aplicación ejecutándose antes de declararlo finalizado. El alcance es proporcional al cambio y se contrasta con `docs/design/DESIGN.md`, los tokens y los componentes del proyecto.
+Tras un cambio que altere interfaz, interacción, contenido visible, estado, comportamiento adaptable o accesibilidad, revisa el resultado en la aplicación ejecutándose antes de declararlo finalizado. El alcance es proporcional al cambio y se contrasta con `docs/design/DESIGN.md` (o `DESIGN.md` en la raíz), los tokens y los componentes del proyecto.
 
 ## Descubrimiento antes de revisar
 

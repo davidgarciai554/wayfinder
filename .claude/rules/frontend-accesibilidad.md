@@ -1,10 +1,10 @@
 ---
 paths:
-  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro,dart}"
 ---
 # Accesibilidad frontend
 
-Regla preventiva textual: no ejecuta pruebas ni certifica WCAG, tecnologías asistivas o cumplimiento legal. No presupone framework ni herramienta. Prevalecen las instrucciones locales, `docs/design/DESIGN.md` y controles más específicos.
+Regla preventiva textual: no ejecuta pruebas ni certifica WCAG, tecnologías asistivas o cumplimiento legal. No presupone framework ni herramienta. Prevalecen las instrucciones locales, `docs/design/DESIGN.md` (o `DESIGN.md` en la raíz) y controles más específicos.
 
 Aplica al crear o modificar interfaz, interacción, formulario, componente, contenido, estado, overlay o comportamiento adaptable: conserva un acceso equivalente a la tarea.
 
