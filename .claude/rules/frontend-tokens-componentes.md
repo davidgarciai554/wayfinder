@@ -1,12 +1,12 @@
 ---
 paths:
-  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro}"
+  - "**/*.{html,htm,css,scss,sass,less,jsx,tsx,vue,svelte,astro,dart}"
 ---
 # Tokens y componentes frontend
 
 ## Antes de modificar
 
-Después de leer `docs/design/DESIGN.md`, descubre los tokens, el tema, la escala de espaciado y los componentes ya existentes en el repositorio. Respeta su convención técnica; no impongas una estructura CSS, framework ni nombres de archivos externos.
+Después de leer `docs/design/DESIGN.md` (o `DESIGN.md` en la raíz), descubre los tokens, el tema, la escala de espaciado y los componentes ya existentes en el repositorio. Respeta su convención técnica; no impongas una estructura CSS, framework ni nombres de archivos externos.
 
 ## Tokens semánticos
 

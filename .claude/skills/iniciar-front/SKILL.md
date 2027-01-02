@@ -69,7 +69,7 @@ Tras recibir feedback, resume de forma inequívoca:
 - puntos pendientes;
 - si la aprobación cubre solo el diseño o también la siguiente fase de planificación.
 
-No implementes. Cuando el usuario apruebe la dirección, crea o actualiza el `DESIGN.md` definitivo. Respeta la convención del repositorio; si no existe, usa `docs/design/DESIGN.md`.
+No implementes. Cuando el usuario apruebe la dirección, crea o actualiza el `DESIGN.md` definitivo. Respeta la convención del repositorio; si ya hay un `DESIGN.md` en la raíz, es ese; si no hay ninguno, usa `docs/design/DESIGN.md`.
 
 Crea el documento a partir de [Plantillas/DESIGN.md](Plantillas/DESIGN.md). El `DESIGN.md` es la fuente de verdad persistente: un enlace a artifact solo es una referencia opcional.
 

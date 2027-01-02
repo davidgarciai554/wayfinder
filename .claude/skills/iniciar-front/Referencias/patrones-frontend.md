@@ -28,6 +28,19 @@ Este catálogo no es una galería de estilos ni prescribe una estética. Selecci
 | Carga con forma final | La estructura tarda en aparecer. | El esqueleto refleja la disposición esperada; evita un spinner genérico como único feedback cuando la forma importa. |
 | Interacción fluida y espacial | El gesto, el movimiento o una capa contextual aclaran relación, destino o estado. | Respuesta inmediata, interrupción, alternativa sin gesto, foco y movimiento reducido; consulta [patrones-apple-web.md](patrones-apple-web.md). |
 
+## Formularios, datos y acciones
+
+| Patrón | Úsalo cuando | Condición de calidad |
+| --- | --- | --- |
+| Deshacer en lugar de confirmar | La acción es frecuente y basta con volver a guardar lo quitado para revertirla. Si esa vuelta atrás aún no existe, créala: que falte no hace irreversible la acción. | Se ejecuta al momento y ofrece «Deshacer» con tiempo suficiente, también con teclado y lector de pantalla. Si no es reversible, usa confirmación proporcional. |
+| Mantener pulsado | Una acción irreversible se pulsa por error con facilidad. | Muestra el avance, soltar cancela y existe una vía equivalente sin mantener pulsado. |
+| Requisitos a la vista | Un campo tiene reglas o un formato concreto. | Regla y ejemplo se ven antes de escribir, fuera del placeholder y asociados al campo; se actualizan al cumplirse. En contraseñas pide longitud, no números ni símbolos obligatorios. |
+| Obligatorio u opcional | Un formulario mezcla ambos tipos de campo. | Se indica con texto en la etiqueta. Si un dato no hace falta, quita el campo. |
+| Solo las diferencias | Se comparan opciones con muchas filas iguales. | Un control muestra solo lo que cambia; la vista completa sigue disponible. |
+| Tabla en pantalla estrecha | La tabla no cabe y hay que comparar filas. | La columna que identifica la fila queda fija y el desplazamiento ocurre dentro de la tabla, no en la página. |
+| Texto antes que imagen | Una lista depende de fotos que tardan. | Nombre, precio o dato clave aparecen primero y el hueco de la imagen está reservado. |
+| Botón con progreso | El botón lanza una tarea que tarda. | El propio botón o su zona muestra el avance real, evita el doble envío y anuncia el resultado. |
+
 ## Patrones visuales: criterios, no recetas
 
 Selecciona una dirección a partir del producto, sus materiales, su lenguaje y su audiencia. Documenta tipografía, color, composición, profundidad y movimiento; no etiquetes un estilo sin traducirlo a decisiones.

@@ -27,7 +27,7 @@ Usa `/diagnosticar-fallo [síntoma]` ante un fallo cuya causa no se ve leyendo e
 
 ## Si el problema es lentitud
 
-Mide antes de tocar nada y fija qué debe seguir igual. Ataca la causa que más tiempo consume, no la más fácil. Conserva un cambio solo si la mejora supera claramente la variación entre repeticiones y las pruebas siguen en verde; si no, deshaz ese cambio tuyo. Informa de los tiempos antes y después en el mismo escenario.
+Mide antes de tocar nada y fija qué debe seguir igual. Ataca la causa que más tiempo consume, no la más fácil. Conserva un cambio solo si la mejora supera claramente la variación entre repeticiones y las pruebas siguen en verde; si no, deshaz ese cambio tuyo. Informa de los tiempos antes y después en el mismo escenario. Si la espera viene de consultas, API o listas grandes, sigue [lentitud-datos.md](Referencias/lentitud-datos.md).
 
 ## Informe
 

@@ -13,7 +13,7 @@ Se instala sin cambios en `.claude/skills/probar-web-playwright/` y se invoca co
 
 Antes de editar o ejecutar:
 
-1. Lee las instrucciones del repositorio, `ERRORES.md` si existe, `docs/design/DESIGN.md` cuando afecte a interfaz, reglas locales y pruebas existentes.
+1. Lee las instrucciones del repositorio, `ERRORES.md` si existe, `docs/design/DESIGN.md` (o `DESIGN.md` en la raíz) cuando afecte a interfaz, reglas locales y pruebas existentes.
 2. Comprueba si Playwright ya está instalado, cómo se ejecuta, su configuración, proyectos, `baseURL`, servidor, reportes, fixtures, autenticación, datos de prueba y snapshots existentes.
 3. Identifica el flujo, persona/rol, precondiciones, datos controlados, estados aplicables, tamaño/dispositivo y criterio observable de éxito.
 4. Si falta Playwright o el proyecto no puede ejecutar una web de forma controlada, no presupongas una instalación. Explica la capacidad ausente y propón un plan específico para añadirla conforme al proceso del repositorio.

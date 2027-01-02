@@ -13,7 +13,7 @@ Usa `/implementar-front` para implementar o modificar una interfaz cuando el cam
 
 ## Antes de editar
 
-Lee las instrucciones aplicables, el estado del repositorio, `ERRORES.md` si existe, el documento de diseño (normalmente `docs/design/DESIGN.md`), el boceto o captura anotada del usuario, las reglas frontend instaladas y el código, tokens, tema, componentes y pruebas del área. Identifica flujo, llamadores, datos y estados, stack y mecanismo real de ejecución. No presupongas framework, estructura CSS, gestor de paquetes, navegador ni comando.
+Lee las instrucciones aplicables, el estado del repositorio, `ERRORES.md` si existe, el documento de diseño (`docs/design/DESIGN.md` o `DESIGN.md` en la raíz), el boceto o captura anotada del usuario, las reglas frontend instaladas y el código, tokens, tema, componentes y pruebas del área. Identifica flujo, llamadores, datos y estados, stack y mecanismo real de ejecución. No presupongas framework, estructura CSS, gestor de paquetes, navegador ni comando.
 
 Clasifica el cambio con las instrucciones del repositorio:
 

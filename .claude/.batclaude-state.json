@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@davidgarciai554/batclaude",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "managedSurfaces": [
     ".claude",
     "Plantillas",
@@ -32,27 +32,27 @@
     },
     {
       "path": ".claude/rules/frontend-accesibilidad.md",
-      "sha256": "954e149d8eb80941ef8fc5e135a226b967e2e3351321218fd8c23c2364782d23"
+      "sha256": "5654b7d1a5e8ef44e50fd3b6147853d9d8fed0633bba5d2964ee14339f05ac3b"
     },
     {
       "path": ".claude/rules/frontend-design.md",
-      "sha256": "85eb9704aa9d156c2a88e2cb56b5707ad79467dc606eaafc96b4269394a165a6"
+      "sha256": "7920e1c48a55b0aaf5453b10af7aa405703e1e1021e2d0387330667f785c8ef3"
     },
     {
       "path": ".claude/rules/frontend-regresion-visual.md",
-      "sha256": "546b06fa836a3b8446ae2ae6bcadff979937f7b3b15827eabd7be2d8c8b0b4fe"
+      "sha256": "19940afc385dfd86415da799560a8ceec1489d9cb55ae78f0808bb3f633a36f2"
     },
     {
       "path": ".claude/rules/frontend-tokens-componentes.md",
-      "sha256": "d3ebe1a92dec34d9ac0e68e9ae95eb288751083289e6740d7da8fafdb694f4ad"
+      "sha256": "a4331d039e0a987c5534810d4cf32b807792e1c6f1e2a89aa65f50e22e73a708"
     },
     {
       "path": ".claude/rules/frontend-visual-review.md",
-      "sha256": "50ccda92156a17a88c8a383c6208a1cac447c9096fbf79cf023c3ad6919ea879"
+      "sha256": "b72a38a2108ebcdf023b1c0bbf10cd40d576bfd38ae63f3f79481091af217912"
     },
     {
       "path": ".claude/rules/git-y-operaciones-sensibles.md",
-      "sha256": "eaf8a7d0bcc272fe709a426a0c2bb3e069099eed23f55590051cb8149c8137b6"
+      "sha256": "92762aea2d5c6cd41d44cd0f95abedf792de4178905d0632085d55ff0b8fdf4e"
     },
     {
       "path": ".claude/rules/orquestacion.md",
@@ -87,28 +87,36 @@
       "sha256": "0590565efd5467ccbb0a8f68269e99e693fb5a47223bc4a6beffd66a89c81fd9"
     },
     {
+      "path": ".claude/skills/auditar-seguridad-datos/Referencias/antes-de-publicar.md",
+      "sha256": "7a4ca8e65d5f98465cbe2986f4987655decd095a63e446a9585c67e175441588"
+    },
+    {
       "path": ".claude/skills/auditar-seguridad-datos/Referencias/categorias-y-hallazgos.md",
       "sha256": "6d4f4d8961f4f42981e7fadb56bc86b32152c95a9da3736392c4228264565d73"
     },
     {
       "path": ".claude/skills/auditar-seguridad-datos/SKILL.md",
-      "sha256": "ac8f87c0bc1e17caf93a9604cfca68058c915079df16f517b88f7d0395537e21"
+      "sha256": "443bd79f5492fd0919db7de003fcb13054faa1e5224ac2dd1f8c4d0e130f68b9"
     },
     {
       "path": ".claude/skills/diagnosticar-fallo/Referencias/bucles-de-realimentacion.md",
       "sha256": "c6b0b42c7a69ba7159872ed2c44bdaf1dae860aa232debee7e761d798fa8326e"
     },
     {
+      "path": ".claude/skills/diagnosticar-fallo/Referencias/lentitud-datos.md",
+      "sha256": "e6a4fa5c0d01d0e5b99c61724828836d7aae0cee7596ad7c366901ef895ac196"
+    },
+    {
       "path": ".claude/skills/diagnosticar-fallo/SKILL.md",
-      "sha256": "2973b4d97e3db4d17655f7fdb72ef11323ce24cd44ff3534e2b5a3e770b55d6a"
+      "sha256": "46440589f171361e275f552001ee4f0247ea10bf3612b2334a7439ead32ac402"
     },
     {
       "path": ".claude/skills/entregar/SKILL.md",
-      "sha256": "6c77f9327ccf3284409f6132761e2b0e2173e3511e8817b4b1e3796b918c702e"
+      "sha256": "ac8dac59eb546217404542ec01bc36588ab1caeb46fc0c01ff93df7c365b16e4"
     },
     {
       "path": ".claude/skills/implementar-front/SKILL.md",
-      "sha256": "e55ce9e14e4652ff8aa08b4ae69a5feb6896c0cc7515a3d746a05d11a4a9a561"
+      "sha256": "b077a2d3bc2993c538630c551a5378dd74181bacf1fd0f03deb7c01599d54ae7"
     },
     {
       "path": ".claude/skills/iniciar-front/Plantillas/DESIGN.md",
@@ -120,7 +128,7 @@
     },
     {
       "path": ".claude/skills/iniciar-front/Referencias/patrones-frontend.md",
-      "sha256": "7646b4ce36b96512c82b2e36cee1103e22c7145f1e9c42b67cb5badcb2f30e50"
+      "sha256": "160108f374dce719d92de785e20d67e503cd72e07efc2b85386428b557562944"
     },
     {
       "path": ".claude/skills/iniciar-front/Referencias/validacion-visual.md",
@@ -128,7 +136,7 @@
     },
     {
       "path": ".claude/skills/iniciar-front/SKILL.md",
-      "sha256": "19c943e31f3d420c995054bafe7863f30da5f27c242159b3c7c3252d9502762f"
+      "sha256": "92c4534840815f9bf5254d9f7f5426398afbdd5e74efd5a6c2cba4698d4d978a"
     },
     {
       "path": ".claude/skills/optimizar-rendimiento-front/Referencias/categorias-y-hallazgos.md",
@@ -136,7 +144,7 @@
     },
     {
       "path": ".claude/skills/optimizar-rendimiento-front/SKILL.md",
-      "sha256": "d715be81f8f8c0e31758fb28ff4297794efbfbd8165da86e05b08bcd03f9c38e"
+      "sha256": "8f481f9eaec67194836ccf3e71efc8f59b20d0eb7a3ec7d5655725236d89e169"
     },
     {
       "path": ".claude/skills/probar-web-playwright/Referencias/regresion-visual.md",
@@ -144,7 +152,7 @@
     },
     {
       "path": ".claude/skills/probar-web-playwright/SKILL.md",
-      "sha256": "67d4677a6277aeb3e6ca889969b107a109b581309f84a7d170a4d0c7dddc4106"
+      "sha256": "0b4d042e2627dead0c190f5aad253c58444c656319a3c1fe23c2472365a50c48"
     },
     {
       "path": ".claude/skills/revisar-codigo/SKILL.md",
@@ -300,7 +308,7 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "d0d430ab906d965517cc696bfeb918d93f1438d92af838935af99e366dae35b9"
+      "sha256": "7f5729881d302860aec4f11fc28e3d00e01c5e0d6a08de6f87c5f27de5cd1ebe"
     },
     {
       "path": "CLAUDE.md",
